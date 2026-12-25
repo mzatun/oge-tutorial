@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>地物分类 · OGE 监督分类三实例教程</title><style>
+:root{--ink:#1a2634;--sub:#5a6b7d;--line:#d8e0e8;--bg:#f7f9fb;--card:#fff;
+--blue:#1d4ed8;--blue-bg:#eaf1fd;--teal:#0f766e;--teal-bg:#e9f5f3;
+--violet:#6d28d9;--violet-bg:#f3edfd;--amber:#a16207;--amber-bg:#fdf5e3;
+--red:#b91c1c;--red-bg:#fdecec;--code:#12243a;--code-ink:#d7e3f0}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+background:var(--bg);color:var(--ink);line-height:1.78;font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 70px}
+header{background:linear-gradient(135deg,#0f3d6e,#1d4ed8 55%,#0f766e);color:#fff;padding:46px 0 38px}
+header .wrap{padding-bottom:0}h1{font-size:30px;margin:0 0 12px;font-weight:650;letter-spacing:.4px;line-height:1.35}
+.lead{font-size:15.5px;color:rgba(255,255,255,.92);max-width:820px;margin:0}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.meta span{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);
+padding:5px 13px;border-radius:20px;font-size:12.5px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:20;
+padding:11px 0;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 8px rgba(16,32,60,.04)}
+nav a{color:var(--sub);text-decoration:none;font-size:13px;margin-right:22px;font-weight:600}
+nav a:hover{color:var(--blue)}
+section{padding:40px 0 10px;border-bottom:1px solid var(--line);scroll-margin-top:56px}
+h2{font-size:22px;margin:0 0 6px;color:#0f3d6e}
+h2 .num{display:inline-block;background:var(--blue);color:#fff;width:30px;height:30px;
+line-height:30px;text-align:center;border-radius:8px;font-size:15px;margin-right:10px}
+section.s-teal h2 .num{background:var(--teal)}section.s-violet h2 .num{background:var(--violet)}
+section.s-amber h2 .num{background:var(--amber)}section.s-red h2 .num{background:var(--red)}
+h3{font-size:17px;margin:26px 0 10px;color:#153e75}p{margin:10px 0}
+.sub{color:var(--sub);font-size:14px;margin:4px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;
+box-shadow:0 1px 2px rgba(16,32,60,.03),0 6px 18px rgba(16,32,60,.04)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0}
+.obj{background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);
+border-radius:10px;padding:14px 16px}
+.obj.teal{border-top-color:var(--teal)}.obj.violet{border-top-color:var(--violet)}
+.obj.amber{border-top-color:var(--amber)}.obj.red{border-top-color:var(--red)}
+.obj .ty{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--blue);font-weight:600}
+.obj.teal .ty{color:var(--teal)}.obj.violet .ty{color:var(--violet)}.obj.amber .ty{color:var(--amber)}
+.obj.red .ty{color:var(--red)}
+.obj .nm{font-size:16px;font-weight:600;margin:4px 0}.obj .ds{font-size:13px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;margin:16px 0;background:#fff;
+border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px}
+th{background:#eef4fb;color:#153e75;text-align:left;padding:10px 12px;font-weight:600}
+td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fbfcfe}
+td code,p code,li code{background:#eef2f7;padding:1px 6px;border-radius:5px;
+font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:#0f3d6e}
+.code{background:var(--code);color:var(--code-ink);border-radius:10px;padding:16px 18px;
+overflow-x:auto;font-family:ui-monospace,Consolas,monospace;font-size:12.6px;line-height:1.65;margin:14px 0;
+white-space:pre;tab-size:4}
+.code .k{color:#7fb3ff}.code .s{color:#a5e0b8}.code .c{color:#8095a8}.code .f{color:#ffd08a}.code .n{color:#ffd08a}
+.formula{background:#f4f7fa;border:1px dashed var(--line);border-radius:10px;
+padding:12px 18px;font-family:Georgia,'Times New Roman',serif;font-size:16px;margin:12px 0;text-align:center}
+.formula b{color:var(--blue)}
+.tip{background:var(--amber-bg);border:1px solid #f0dca0;border-radius:10px;padding:12px 16px;margin:13px 0;font-size:13.2px;color:#78350f}
+.tip .th{display:block;font-weight:800;font-size:12px;letter-spacing:.5px;margin-bottom:5px;color:#92400e}
+.tip ul{margin:4px 0 0;padding-left:19px}.tip li{margin:4px 0}
+.note{background:var(--blue-bg);border:1px solid #c3d8f5;border-radius:10px;padding:12px 16px;margin:13px 0;font-size:13.4px;color:#1e3a8a}
+.note .th{display:block;font-weight:800;font-size:12px;letter-spacing:.5px;margin-bottom:5px}
+.note.good{background:var(--teal-bg);border-color:#a7ded4;color:#115e59}
+.note.good .th{color:#0f766e}
+.note.warn{background:var(--red-bg);border-color:#f3bdbd;color:#881337}
+.note.warn .th{color:#b91c1c}
+svg.diagram{width:100%;height:auto;display:block;margin:10px 0}
+.nd{fill:#eef4ff;stroke:#a8c3ee;stroke-width:1.3}.nd-strong{fill:#1d4ed8;stroke:#153e9e;stroke-width:1.3}
+.nd-accent{fill:#e9f5f3;stroke:#6ee7b7;stroke-width:1.3}.nd-data{fill:#fdf5e3;stroke:#f0dca0;stroke-width:1.3}
+.nd-warn{fill:#fdecec;stroke:#f3bdbd;stroke-width:1.3}.nd-violet{fill:#f3edfd;stroke:#c4b5fd;stroke-width:1.3}
+.ln{stroke:#94a3b8;fill:none;stroke-width:1.5}.ln-d{stroke:#cbd5e1;stroke-dasharray:5 4;fill:none;stroke-width:1.4}
+.t-h{fill:#fff}.t-h2{fill:#1a2634}.t-s{fill:#64748b}.t-on{fill:#dbeafe}.t-red{fill:#b91c1c}
+.step{background:#fff;border:1px solid var(--line);border-radius:12px;margin:16px 0;overflow:hidden;
+box-shadow:0 1px 2px rgba(16,32,60,.03)}
+.step-h{display:flex;align-items:center;gap:12px;padding:12px 18px;background:linear-gradient(90deg,#f4f8ff,#fff);border-bottom:1px solid var(--line)}
+.step-n{flex:0 0 auto;background:var(--blue);color:#fff;font-size:12px;font-weight:800;padding:4px 11px;border-radius:7px;letter-spacing:.4px}
+.step.warn .step-n{background:var(--red)}.step.ok .step-n{background:var(--teal)}
+.step-h h4{margin:0;font-size:16px;font-weight:650}.step-b{padding:16px 18px 18px}
+.evid{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.evid.v1{background:#e9f5f3;color:#0f766e}.evid.v2{background:#eaf1fd;color:#1d4ed8}
+.evid.v3{background:#fdf5e3;color:#a16207}.evid.x{background:#fdecec;color:#b91c1c}
+ul.clean{padding-left:20px;margin:8px 0}ul.clean li{margin:5px 0}
+.foot{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--sub)}
+@media(max-width:680px){h1{font-size:23px}section{padding:28px 0 6px}.card{padding:15px}}
+@media print{nav{display:none}.card,.step{box-shadow:none;break-inside:avoid}header{background:#1d4ed8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+@keyframes mzFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mzTilt{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes mzSpin{to{transform:rotate(360deg)}}
+@keyframes mzSlide{0%,100%{transform:translateX(0)}50%{transform:translateX(180px)}}
+@keyframes mzPulse{0%,100%{opacity:.45}50%{opacity:1}}
+.mz-a{animation:mzFade .65s ease both}
+.mz-tilt{animation:mzTilt 4s ease-in-out infinite}
+.mz-spin{animation:mzSpin 9s linear infinite}
+.mz-slide{animation:mzSlide 7s ease-in-out infinite}
+.mz-pulse{animation:mzPulse 2.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.mz-a,.mz-tilt,.mz-spin,.mz-slide,.mz-pulse{animation:none}}
+
+.refs a{color:var(--blue);text-decoration:none;border-bottom:1px solid #c3d8f5}
+.refs a:hover{color:var(--teal);border-bottom-color:var(--teal)}
+.rlist{padding-left:22px;margin:10px 0}.rlist li{margin:11px 0;line-height:1.75}
+.rlist .tag{display:inline-block;font-size:11.5px;font-weight:700;color:#0f766e;
+background:var(--teal-bg);border-radius:5px;padding:1px 7px;margin-left:6px}
+.rlist .src{color:var(--sub);font-size:12.5px;overflow-wrap:anywhere}
+</style></head><body>
+<header><div class="wrap"><h1>地物分类与精细识别 · OGE 监督分类三实例教程</h1>
+<p class="lead">以 OGE 开发中心三个官方示例为主线——鄱阳湖 SAR+GBT 洪涝、海南光学+SAR 随机森林水稻、即墨 Sentinel-2 决策树城市地物——讲清监督分类通法、算子清单、代码过程与踩坑。三个示例全部在线实测跑通。</p>
+<div class="meta"><span>三实例全链 V1 实测</span><span>监督分类三段式</span>
+<span>15 个分类算子清单</span><span>8 篇近年文献</span></div></div></header>
+<nav class="wrap"><a href="#s1">① 概念</a><a href="#s2">② 数据选择</a><a href="#s3">③ OGE 算子</a>
+<a href="#s4">④ 三实例逐段</a><a href="#s5">⑤ 五个坑</a><a href="#s6">⑥ 应用场景</a>
+<a href="#s7">⑦ 参考文献</a><a href="#s8">⑧ 学习闭环</a></nav>
+<div class="wrap">
+<section id="s1" class="s-teal"><h2><span class="num">1</span>什么是地物分类：从像元到类别</h2><p class="sub">监督分类 = 用已知标签教会机器判读未知像元</p><div class="card"><h3>三个概念先分清</h3>
+<p><b>地物分类（Land Cover Classification）</b>回答「每个像元是什么」——水体、植被、建筑、农田、裸地。输出是<b>离散类别栅格</b>，与前面专题的连续指数（NDVI/FVC）不同。</p>
+<p><b>监督分类</b>：先有真值标签（野外采样、人工解译或已有分类产品），让算法学「特征→类别」的映射，再推广到全图。本专题三个示例全是监督分类。</p>
+<p><b>非监督分类</b>：没有标签，算法先聚类（K-means / ISODATA），人再给簇赋名字。E07 目录里的《遥感影像分类_监督与非监督_手绘笔记》《课后练习5题》已讲过差异，这里直接接 OGE 实现。</p>
+</div><svg class="diagram" viewBox="0 0 900 300"><defs>
+<marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/></marker>
+<marker id="arT" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#0f766e"/></marker>
+<marker id="arR" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#b91c1c"/></marker>
+</defs>
+<rect x="20" y="20" width="860" height="260" rx="14" fill="#f8fafc" stroke="#e4e9f2"/>
+<text x="40" y="48" class="t-h2" font-size="15" font-weight="700">监督分类三段式：特征 → 训练 → 预测评价</text>
+<rect x="44" y="78" width="240" height="76" rx="10" class="nd"/><text x="164" y="104" class="t-h2" font-size="13" font-weight="700" text-anchor="middle">① 特征构建</text><text x="164" y="126" class="t-s" font-size="11" text-anchor="middle">波段 / 指数 / 纹理 / SAR</text><text x="164" y="144" class="t-s" font-size="10.5" text-anchor="middle">addBands 拼成多波段栅格</text>
+<rect x="330" y="78" width="240" height="76" rx="10" class="nd-strong"/><text x="450" y="104" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">② 模型训练</text><text x="450" y="126" font-size="11" text-anchor="middle" fill="#dbeafe">特征栅格 + 标签栅格</text><text x="450" y="144" font-size="10.5" text-anchor="middle" fill="#dbeafe">RF / DT / GBT / SVC</text>
+<rect x="616" y="78" width="240" height="76" rx="10" class="nd-violet"/><text x="736" y="104" class="t-h2" font-size="13" font-weight="700" text-anchor="middle">③ 预测与评价</text><text x="736" y="126" class="t-s" font-size="11" text-anchor="middle">modelClassify 出类别图</text><text x="736" y="144" class="t-s" font-size="10.5" text-anchor="middle">evaluator 出 AUC / F1</text>
+<path d="M284,116 L328,116 M570,116 L614,116" class="ln" marker-end="url(#ar)"/>
+<text x="44" y="192" class="t-h2" font-size="12.5" font-weight="700">三个官方示例都落在同一骨架上</text>
+<text x="44" y="218" class="t-s" font-size="11.5">示例1 鄱阳湖洪涝：SAR 前后时相差值 + 阈值掩膜 → GBT → 分类 × 水体掩膜</text>
+<text x="44" y="240" class="t-s" font-size="11.5">示例2 海南水稻：L8 六波段 + 五指数 + S1 双极化 → 随机森林 → AUC/PR 评价</text>
+<text x="44" y="262" class="t-s" font-size="11.5">示例3 即墨地物：S2 十二波段 + 四指数 → 决策树 → 四色分类图</text>
+</svg><div class="card"><h3>和前面专题的关系</h3>
+<p>E05 地形因子、E06 变化检测做的是「连续量」；地物分类做的是「离散标签」。两者会合在两处：<b>分类后比较</b>（两期分类图相减得变化）与<b>分类作为约束</b>（示例1 用 SAR 水体掩膜约束洪涝分类结果）。</p>
+</div></section><section id="s2" class="s-amber"><h2><span class="num">2</span>哪些数据适合分类：四问筛选法</h2><p class="sub">不是分辨率越高越好，关键是差异与对齐</p><svg class="diagram" viewBox="0 0 900 300"><defs>
+<marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/></marker>
+<marker id="arT" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#0f766e"/></marker>
+<marker id="arR" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#b91c1c"/></marker>
+</defs>
+<rect x="20" y="20" width="860" height="260" rx="14" fill="#f8fafc" stroke="#e4e9f2"/>
+<text x="40" y="48" class="t-h2" font-size="15" font-weight="700">选数据四问：看得清 · 分得开 · 对得齐 · 有标签</text>
+<g class="mz-slide"><rect x="50" y="76" width="180" height="34" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="140" y="99" class="t-h2" font-size="12" text-anchor="middle">空间分辨率</text></g>
+<text x="246" y="99" class="t-s" font-size="11.5">S2 10m 看地块，L8 30m 看区域，MODIS 250m 看宏观</text>
+<g class="mz-slide" style="animation-delay:1.2s"><rect x="50" y="122" width="180" height="34" rx="8" fill="#e9f5f3" stroke="#0f766e"/><text x="140" y="145" class="t-h2" font-size="12" text-anchor="middle">光谱/极化差异</text></g>
+<text x="246" y="145" class="t-s" font-size="11.5">水体、植被、建筑靠光谱；洪涝靠 SAR 双极化穿云</text>
+<g class="mz-slide" style="animation-delay:2.4s"><rect x="50" y="168" width="180" height="34" rx="8" fill="#f3edfd" stroke="#6d28d9"/><text x="140" y="191" class="t-h2" font-size="12" text-anchor="middle">时相与网格</text></g>
+<text x="246" y="191" class="t-s" font-size="11.5">同季相、同处理级别；多源必须先 reproject 到同一 CRS</text>
+<g class="mz-slide" style="animation-delay:3.6s"><rect x="50" y="214" width="180" height="34" rx="8" fill="#fdf5e3" stroke="#f59e0b"/><text x="140" y="237" class="t-h2" font-size="12" text-anchor="middle">训练标签</text></g>
+<text x="246" y="237" class="t-s" font-size="11.5">监督分类命门：标签栅格与特征栅格同范围、同分辨率、类别码连续</text>
+</svg><div class="tw"><table><thead><tr><th>数据类型</th><th>代表产品 / OGE 取数方式</th><th>为什么适合分类</th><th>本专题谁在用</th></tr></thead><tbody><tr><td>光学多光谱</td><td>Sentinel-2 L2A（getCoverageCollection, productID=S2A_MSIL2A）；Landsat 8 C2 L2（LC08_C02_L2）</td><td>10–30m 分辨率、波段多，可算 NDVI/NDWI/EVI/BSI 等特征组合</td><td>示例2（L8）、示例3（S2）</td></tr><tr><td>微波 SAR</td><td>Sentinel-1（示例用 OGE_Case_Data/S1Hainan.tif 等上传 tif）</td><td>全天时全天候，VV/VH 双极化对水面、湿度敏感，多云区补光学缺口</td><td>示例1（前后时相）、示例2（拼多源特征）</td></tr><tr><td>真值标签</td><td>OGE_Case_Data 下的标签 tif；或 sampleRegions 从矢量采样</td><td>监督训练的「标准答案」，必须与特征栅格同范围同分辨率</td><td>三个示例各有一份标签栅格</td></tr><tr><td>地形/文本辅助</td><td>DEM 派生坡度；POI / 夜间灯光（外部数据）</td><td>补充光谱分不开的地物（如城市功能区）</td><td>延伸阅读文献 [5][6]</td></tr></tbody></table></div><div class="note "><span class="th">数据三对齐</span>同一 CRS、同一分辨率、同一像元网格——示例2 专门把 S1 重投影到 EPSG:32649 / 30m 才拼进 L8 特征，这一步省不掉。</div></section><section id="s3" class="s-violet"><h2><span class="num">3</span>OGE 有哪些分类算子</h2><p class="sub">训练 / 预测 / 评估 / 采样四类，按流程记</p><svg class="diagram" viewBox="0 0 900 320"><defs>
+<marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/></marker>
+<marker id="arT" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#0f766e"/></marker>
+<marker id="arR" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#b91c1c"/></marker>
+</defs>
+<rect x="20" y="20" width="860" height="280" rx="14" fill="#f8fafc" stroke="#e4e9f2"/>
+<text x="40" y="48" class="t-h2" font-size="15" font-weight="700">OGE 分类算子家族：训练模型 → 预测 → 评估 → 采样</text>
+<text x="44" y="78" class="t-h2" font-size="12" font-weight="700" fill="#1d4ed8">训练（Coverage.*ClassifierModel）</text>
+<rect x="44" y="90" width="150" height="34" rx="7" class="nd"/><text x="119" y="113" class="t-h2" font-size="11" text-anchor="middle">randomForest 441</text>
+<rect x="202" y="90" width="150" height="34" rx="7" class="nd"/><text x="277" y="113" class="t-h2" font-size="11" text-anchor="middle">decisionTree 448</text>
+<rect x="360" y="90" width="150" height="34" rx="7" class="nd"/><text x="435" y="113" class="t-h2" font-size="11" text-anchor="middle">naiveBayes 442</text>
+<rect x="518" y="90" width="150" height="34" rx="7" class="nd"/><text x="593" y="113" class="t-h2" font-size="11" text-anchor="middle">linearSVC 447</text>
+<rect x="676" y="90" width="180" height="34" rx="7" class="nd"/><text x="766" y="113" class="t-h2" font-size="11" text-anchor="middle">oneVsRest 446</text>
+<rect x="44" y="134" width="240" height="34" rx="7" class="nd-violet"/><text x="164" y="157" class="t-h2" font-size="11" text-anchor="middle">gbtClassifierClassifierModel（手册缺载 V1）</text>
+<text x="330" y="157" class="t-s" font-size="11">logisticRegression 449 · KMeansClassificationByOTB 451（非监督）</text>
+<text x="44" y="196" class="t-h2" font-size="12" font-weight="700" fill="#1d4ed8">预测 / 评估 / 采样</text>
+<rect x="44" y="208" width="190" height="34" rx="7" class="nd-strong"/><text x="139" y="231" font-size="11" text-anchor="middle" fill="#fff">modelClassify 445</text>
+<rect x="244" y="208" width="250" height="34" rx="7" class="nd-warn"/><text x="369" y="231" class="t-red" font-size="11" text-anchor="middle">binary/multiclassEvaluator 469/471</text>
+<rect x="504" y="208" width="170" height="34" rx="7" class="nd-accent"/><text x="589" y="231" class="t-h2" font-size="11" text-anchor="middle">sampleRegions 336</text>
+<rect x="684" y="208" width="170" height="34" rx="7" class="nd-accent"/><text x="769" y="231" class="t-h2" font-size="11" text-anchor="middle">randomSample 349</text>
+<text x="44" y="272" class="t-s" font-size="11.5">编号对应本地《算子代码示例合集》章节号；GBT 例外——手册搜不到，但在线实测 success。</text>
+</svg><div class="card"><h3>训练类：*ClassifierModel 家族</h3>
+<p>三个示例各用一种，手册与实测都标注了参数顺序。详细签名见配套《调试记录.md》第三节。</p>
+</div><div class="tw"><table><thead><tr><th>算子</th><th>算法要点</th><th>参数顺序 / 实测情况</th></tr></thead><tbody><tr><td>Coverage.randomForestClassifierModel（§441）</td><td>多棵决策树投票，抗噪声、适合高维特征</td><td>12 个位置参数：checkpointInterval, featureSubsetStrategy, maxBins, maxDepth, minInfoGain, minInstancesPerNode, minWeightFractionPerNode, numTrees, seed, subsamplingRate（V1 示例2）</td></tr><tr><td>Coverage.decisionTreeClassifierModel（§448）</td><td>单棵树、可解释、能看分裂规则</td><td>手册 9 个位置参数（V2）；示例3 用关键词参数 impurity/maxBins/maxDepth 等（V1），两种写法都通</td></tr><tr><td>Coverage.gbtClassifierClassifierModel</td><td>梯度提升树，逐树拟合残差，二分类常用</td><td>15 个位置参数（V1 示例1）；<b>手册未收录</b>，以示例源码为准</td></tr><tr><td>Coverage.naiveBayes / linearSVC / oneVsRest / logisticRegression（§442/447/446/449）</td><td>朴素贝叶斯 / 线性 SVM / 一对多 / 逻辑回归</td><td>手册有签名（V2），本专题未实测；linearSVC 手册提醒类别值别写 0</td></tr><tr><td>Coverage.KMeansClassificationByOTB（§451）</td><td>非监督 K 均值，无标签时摸底</td><td>手册示例传 13 个参数（V2），未实测</td></tr></tbody></table></div><div class="card"><h3>预测 / 评估 / 采样</h3>
+<p><b>modelClassify（§445）</b>：把训练好的模型作用到特征栅格，逐像元输出类别。<b>binaryClassificationEvaluator（§469）/ multiclassClassificationEvaluator（§471）</b>：Coverage 版传两景栅格（标签、预测）+ 指标名列表，常用 areaUnderROC、areaUnderPR、f1。<b>sampleRegions（§336）/ randomSample（§349）</b>：从矢量或栅格抽训练样本，是「没有现成标签 tif」时的入口。</p>
+</div><div class="note "><span class="th">证据等级</span>V1 = 2026-11-27 在线实测 success；V2 = 本地算子手册有签名但未实测。手册没写的算子不代表不能用（GBT 就是例子），实测优先于手册。</div></section><section id="s4" class="s-teal"><h2><span class="num">4</span>三实例逐段：同一骨架的三种写法</h2><p class="sub">特征 → 训练 → 预测，每段都能单独替换</p><div class="step "><div class="step-h"><span class="step-n">步骤 1</span><h4>示例1 鄱阳湖：SAR 时相特征 + GBT + 规则掩膜</h4></div><div class="step-b">
+<p><b>研究问题</b>：2020 年汛期鄱阳湖哪里被淹？<b>数据</b>：灾前/灾后 Sentinel-1（VV、VH）+ 洪涝标签 tif。</p>
+<p><b>第 1 段 特征</b>：<code>selectBands</code> 拆 VV/VH → <code>rename</code> 命名 VV_before / VH_before / VV_after / VH_after → <code>subtract</code> 得 VV_change、VH_change → 5 次 <code>addBands</code> 拼成 6 波段特征。前后差值就是「时相特征」——洪涝区后向散射会突变。</p>
+<p><b>第 2 段 规则掩膜</b>：把影像 ×0 再加常数，生成 -15dB（VV）和 -22dB（VH）的阈值栅格；<code>lt</code> 判断小于阈值为水体，两个掩膜 <code>multiply</code> 取交集。云雨天气下 SAR 仍能看见水面，这是它优于光学的点。</p>
+<p><b>第 3 段 模型</b>：<code>gbtClassifierClassifierModel</code> 传 15 个位置参数（maxIter=100、maxDepth=5、stepSize=0.1、subSamplingRate=0.7、seed=42），<code>modelClassify</code> 出类别图，再乘水体掩膜剔除陆地误报。研究区太大，在线只画标签，全图 <code>export()</code> 后台导出。</p>
+<p><b>勘误</b>：原稿第 108 行把「Flood Classification」图层名给了标签栅格，教学版改成显示标签并明确命名，结果仍走 export。</p>
+</div></div><div class="step "><div class="step-h"><span class="step-n">步骤 2</span><h4>示例2 海南：光学 + SAR 多源特征 + 随机森林</h4></div><div class="step-b">
+<p><b>研究问题</b>：海南 2022 年水稻在哪？<b>数据</b>：Landsat 8 四月—五月中值合成 + S1 VV/VH + 水稻标签。</p>
+<p><b>第 1 段 辐射定标</b>：L8 C2 L2 反射率 = DN × 0.0000275 − 0.2，六个波段逐个 <code>selectBands → multiplyNum → addNum → rename</code>。不做这一步，后面所有指数和阈值都失真。</p>
+<p><b>第 2 段 特征工程（本例精华）</b>：算 NDVI、LSWI、LSWI−NDVI、GCVI、EVI 五个指数。水稻在淹水期同时有植被与水体的光谱特征，LSWI 与 NDVI 的差值正是区分水稻与其他作物的关键；GCVI 对叶绿素敏感，EVI 抗大气与土壤背景。再用 <code>reproject(S1, 32649, 30)</code> 把 SAR 对齐到 L8 网格，拼成 13 波段特征。</p>
+<p><b>第 3 段 训练与评价</b>：<code>randomForestClassifierModel</code> 传 12 参数（numTrees=100、maxDepth=5、seed=42、subsamplingRate=0.7）；<code>modelClassify</code> 出图；<code>binaryClassificationEvaluator(label, pred, ["areaUnderROC","areaUnderPR"])</code> 在线实测 AUC ≈ 0.962，三图层全绿。</p>
+</div></div><div class="step "><div class="step-h"><span class="step-n">步骤 3</span><h4>示例3 即墨：Sentinel-2 四指数 + 决策树</h4></div><div class="step-b">
+<p><b>研究问题</b>：青岛金阳光天鹅湖景区 2023 年地物精细分类。<b>数据</b>：S2 L2A 四月—十月 12 波段 + 景区标签。</p>
+<p><b>第 1 段 预处理</b>：<code>mosaic(s2, "mean")</code> 多景均值压噪；<code>selectBands</code> 选带 <code>_10m</code> 后缀的原始波段，再 <code>rename</code> 成 B02/B03/… 短名；<code>focalMean(square,1)</code> 平滑；<code>toFloat</code> 后 <code>divideNum(10000)</code> 转反射率。</p>
+<p><b>第 2 段 四指数</b>：NDVI（植被）、NDWI（水体）、EVI（改进植被）、BSI（裸土建筑），用 <code>subtract/add/multiplyNum/divide</code> 按公式一步步搭，再 <code>addBands</code> 拼成 16 波段特征。</p>
+<p><b>第 3 段 训练出图</b>：<code>decisionTreeClassifierModel</code> 用关键词参数（impurity="gini"、maxDepth=6、minInstancesPerNode=5、seed=42）——手册里的位置参数写法也成立。<code>styles({"palette":[四色]})</code> 出分类图，三图层实测全绿。</p>
+</div></div><div class="note "><span class="th">三例对照记忆</span>示例1 强在「SAR 穿云 + 规则约束」，示例2 强在「多源特征 + 精度评价」，示例3 强在「指数体系 + 可解释模型」。换研究区时，三段骨架不动，只换数据源与特征。</div></section><section id="s5" class="s-red"><h2><span class="num">5</span>五个坑：实测踩过的边界</h2><p class="sub">错误大多不在算法，而在数据和参数约定</p><svg class="diagram" viewBox="0 0 900 300"><defs>
+<marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/></marker>
+<marker id="arT" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#0f766e"/></marker>
+<marker id="arR" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#b91c1c"/></marker>
+</defs>
+<rect x="20" y="20" width="860" height="260" rx="14" fill="#f8fafc" stroke="#e4e9f2"/>
+<text x="40" y="48" class="t-h2" font-size="15" font-weight="700">五个最容易踩的坑（三个示例都遇到过）</text>
+<rect x="44" y="72" width="390" height="52" rx="8" fill="#fdecec" stroke="#f3bdbd"/>
+<text x="58" y="94" class="t-red" font-size="12" font-weight="700">① 类别 0 与 NoData 混淆</text><text x="58" y="114" class="t-s" font-size="11">线性 SVC 手册明确：别把类别值写 0，改从 1 开始</text>
+<rect x="452" y="72" width="404" height="52" rx="8" fill="#fdecec" stroke="#f3bdbd"/>
+<text x="466" y="94" class="t-red" font-size="12" font-weight="700">② 多源网格没对齐</text><text x="466" y="114" class="t-s" font-size="11">示例2 把 S1 重投影 UTM49N 30m 才 addBands</text>
+<rect x="44" y="136" width="390" height="52" rx="8" fill="#fdf5e3" stroke="#f0dca0"/>
+<text x="58" y="158" font-size="12" font-weight="700" fill="#a16207">③ 波段命名不一致</text><text x="58" y="178" class="t-s" font-size="11">S2 L2A 带 _10m 后缀；selectBands 后 rename 才能写公式</text>
+<rect x="452" y="136" width="404" height="52" rx="8" fill="#fdf5e3" stroke="#f0dca0"/>
+<text x="466" y="158" font-size="12" font-weight="700" fill="#a16207">④ 反射率没缩放</text><text x="466" y="178" class="t-s" font-size="11">L8 C2 L2 必须 DN×0.0000275−0.2；S2 ÷10000</text>
+<rect x="44" y="200" width="812" height="52" rx="8" fill="#e9f5f3" stroke="#a7ded4"/>
+<text x="58" y="222" font-size="12" font-weight="700" fill="#0f766e">⑤ 精度评价传错对象</text><text x="58" y="242" class="t-s" font-size="11">Coverage 评估器传「标签栅格 + 预测栅格」；FeatureCollection 评估器传「要素 + 字段名」——两套签名别混用</text>
+</svg><div class="tw"><table><thead><tr><th>坑</th><th>现象</th><th>正确做法</th></tr></thead><tbody><tr><td>类别 0 与 NoData 混淆</td><td>手册 §447 明确提醒：分类值写 0 会和无效值混淆，模型以为只有一类</td><td>标签类别从 1 开始编号；或确认 0 类确有定义且无 NoData 冲突</td></tr><tr><td>多源网格未对齐</td><td>addBands 后像元错位、分类图出现条纹</td><td>先 reproject 到同一 CRS 与分辨率（示例2：32649 / 30m）</td></tr><tr><td>波段名带后缀</td><td>写 B04 报「产品内无此波段」</td><td>S2 L2A 用 B04_10m 检索，selectBands 后 rename 成短名再写公式</td></tr><tr><td>反射率没缩放</td><td>指数值域异常、阈值全部失效</td><td>L8 C2 L2：DN×0.0000275−0.2；S2 L2A：DN÷10000</td></tr><tr><td>评估器签名混用</td><td>Coverage 版传要素、FeatureCollection 版传栅格，直接报错</td><td>Coverage 版=(标签栅格, 预测栅格, 指标列表)；矢量版=(要素, 字段, 指标列表)</td></tr></tbody></table></div><div class="note "><span class="th">关于自定义函数</span>示例1 原稿用了 def createConstantCoverage，在线实测 success——OGE 支持简单函数定义；教学版为降低理解门槛改成两步算子展开，效果等价。</div></section><section id="s6" class="s-amber"><h2><span class="num">6</span>应用场景：分类结果怎样进论文</h2><p class="sub">从三个示例出发，接到你的选题</p><div class="tw"><table><thead><tr><th>如果你的题目是</th><th>借鉴哪个示例</th><th>特征/标签怎么准备</th><th>论文里分类扮演什么角色</th></tr></thead><tbody><tr><td>农业：水稻 / 作物种植面积</td><td>示例2（多源+RF）</td><td>生长季多时相光学 + SAR 双极化 + 野外样点</td><td>分类图 = 面积统计底图；指数重要性 = 物理解释</td></tr><tr><td>灾害：洪涝 / 滑坡 / 火情</td><td>示例1（时相差+掩膜）</td><td>灾前灾后同源影像 + 灾害点/人工解译标签</td><td>分类图 = 淹没范围；规则掩膜 = 降低误报</td></tr><tr><td>城市：建成区 / 功能区</td><td>示例3（多指数+DT）</td><td>S2 高分辨率 + 土地调查或 AOI/POI 标签</td><td>分类图 = 空间格局；可接 E06 变化检测做扩张分析</td></tr><tr><td>生态：植被 / 湿地 / 草地退化</td><td>示例2 或 3</td><td>指数体系 + 样地调查标签</td><td>分类图 = 景观格局指数输入</td></tr><tr><td>国土空间：耕地保护 / 非农化</td><td>示例2 + E06 变化检测</td><td>两期分类图 + 地面核查点</td><td>分类 → 变化 → 驱动力，三段式论文结构</td></tr></tbody></table></div><div class="note "><span class="th">与已有练习衔接</span>E07 目录的《课后练习5题》第 3—5 题正好考「监督分类工作流 / RF 参数 / 方法选择」。本教程的 OGE 代码就是那几道题的可运行答案。</div></section><section id="s7" class="s-violet"><h2><span class="num">7</span>参考文献：2019—2025 年国内外研究</h2><p class="sub">8 篇 · 覆盖分类方法比较、多源融合、洪涝与城市应用</p><div class="card"><h3>使用说明</h3>
+<p>文献按「分类方法如何进入研究设计」选取：既有经典多源水稻分类，也有近两年 RF / GBT / 深度学习对比与城市功能区识别。链接为 DOI 或公开题录页，检索日期 2026-11-27；MDPI 官网对自动访问返回 403，统一改走 OpenAIRE 公开题录（含摘要与 DOI）。</p>
+</div><div class="refs"><ol class="rlist">
+<li id="ref1">Chen N, Yu L, Zhang X, et al. Mapping Paddy Rice Fields by Combining Multi-Temporal Vegetation Index and Synthetic Aperture Radar Remote Sensing Data Using Google Earth Engine Machine Learning Platform[J]. Remote Sensing, 2020, 12(18): 3016.<span class="tag">水稻 / 多源</span><br/>
+<span class="src">用 Sentinel-1 VV/VH + Sentinel-2 NDVI/EVI/LSWI 做随机森林分类，系统比较特征组合。对应示例2 的「光学+SAR 多源特征」思路。<a href="https://pdfs.semanticscholar.org/3d9a/19e15937d240d15653e797aa72a5a6711793.pdf" target="_blank" rel="noopener">Semantic Scholar 全文 PDF ↗</a></span></li>
+<li id="ref2">谭深, 等. 基于Google Earth Engine与多源遥感数据的海南水稻分类研究[J]. 地球信息科学学报, 2019, 21(6): 937-947.<span class="tag">国内 / 水稻</span><br/>
+<span class="src">按月提取光学与微波特征、随机森林分类，海南总体精度 93.2%——示例2 研究区与方法的直接来源。<a href="https://www.dqxxkx.cn/article/2019/1560-8999/1560-8999-21-6-937.shtml" target="_blank" rel="noopener">地球信息科学学报原文 ↗</a></span></li>
+<li id="ref3">Sabaghy S, Abuzar M, Crawford D, et al. Remote sensing for land cover mapping across Victoria, Australia – a machine learning application[J]. Scientific Data, 2025, 12: 121.<span class="tag">RF / 验证</span><br/>
+<span class="src">Sentinel-2 + 随机森林做州级土地覆盖制图，总体精度 86%，特别强调空间随机抽样与技术验证——教学生「精度怎么算才算数」。<a href="https://doi.org/10.1038/s41597-025-04900-5" target="_blank" rel="noopener">DOI 全文 ↗</a></span></li>
+<li id="ref4">Tamás J, Louis A, Fehér Z Z, et al. Land Cover Mapping Using High-Resolution Satellite Imagery and a Comparative Machine Learning Approach[J]. Remote Sensing, 2025, 17(15): 2591.<span class="tag">RF vs GBT vs NB</span><br/>
+<span class="src">Landsat 8 + Sentinel-2 融合，对比随机森林、梯度树提升、朴素贝叶斯：RF 最稳（OA=0.87），GBT 逐年提升——正好对照本专题三种分类器。<a href="https://explore.openaire.eu/search/publication?pid=10.3390%2Frs17152591" target="_blank" rel="noopener">OpenAIRE 题录 ↗</a></span></li>
+<li id="ref5">Peng X, Chen S, Miao Z, et al. Automatic Flood Monitoring Method with SAR and Optical Data Using Google Earth Engine[J]. Water, 2025, 17(2): 177.<span class="tag">洪涝 / SAR</span><br/>
+<span class="src">用 Sentinel-1 NDFVI + Edge Otsu，配 Landsat-8 区分非季节性水体；鄱阳湖与东洞庭湖精度 92.6% / 97.2%。示例1 同研究区，可对照方法差异。<a href="https://explore.openaire.eu/search/publication?pid=10.3390%2Fw17020177" target="_blank" rel="noopener">OpenAIRE 题录 ↗</a></span></li>
+<li id="ref6">Narin O G, Sekertekin A, Bayik C, et al. Multi-Sensor Flood Mapping in Urban and Agricultural Landscapes Using SAR and Optical Data with Random Forest Classifier[J]. Remote Sensing, 2025, 17: 2712.<span class="tag">洪涝 / RF</span><br/>
+<span class="src">荷兰城乡结合区 SAR+光学随机森林洪水制图——把示例1 的 GBT 换成 RF、把鄱阳湖换成城市，就是一篇可复现的改写选题。<a href="https://explore.openaire.eu/search/publication?pid=10.3390%2Frs17152712" target="_blank" rel="noopener">OpenAIRE 题录 ↗</a></span></li>
+<li id="ref7">Zafar Z, Zubair M, Zha Y, et al. Performance assessment of machine learning algorithms for mapping of land use/land cover using remote sensing data[J]. Egyptian Journal of Remote Sensing and Space Sciences, 2024, 27(2): 216-226.<span class="tag">算法比较</span><br/>
+<span class="src">CART / RF / SVM 三分类器的 LULC 对比：RF 精度 95.2%、Kappa 0.87 最佳。武汉大学机构库有完整题录，适合作为「为什么选 RF」的引证。<a href="https://openir.whu.edu.cn/AchievementDetail/EI_abf43635-4dee-4ef0-b516-22fdabcb4f60" target="_blank" rel="noopener">武汉大学机构知识库 ↗</a></span></li>
+<li id="ref8">Li Z, Cheng B, Huang Y, et al. Enhanced mapping of essential urban land use categories in China (EULUC-China 2.0)[J]. Science Bulletin, 2025, 70(18): 3029-3041.<span class="tag">城市 / 深度学习</span><br/>
+<span class="src">多模态深度学习 + 多源地理数据做中国城市用地分类，代表「 spectroscopic 分类 → 功能识别」的升级方向。<a href="https://explore.openaire.eu/search/publication?pid=10.1016%2Fj.scib.2025.07.006" target="_blank" rel="noopener">OpenAIRE 题录 ↗</a></span></li>
+</ol></div><div class="tw"><table><thead><tr><th>如果你关心</th><th>优先精读</th></tr></thead><tbody><tr><td>作物分类的多源特征怎么选</td><td><a href="#ref1">[1]</a> <a href="#ref2">[2]</a></td></tr><tr><td>RF / GBT / SVM 谁更稳</td><td><a href="#ref4">[4]</a> <a href="#ref7">[7]</a></td></tr><tr><td>洪涝应急制图</td><td><a href="#ref5">[5]</a> <a href="#ref6">[6]</a></td></tr><tr><td>精度评价与抽样设计</td><td><a href="#ref3">[3]</a></td></tr><tr><td>城市功能识别前沿</td><td><a href="#ref8">[8]</a></td></tr></tbody></table></div></section><section id="s8" class="s-teal"><h2><span class="num">8</span>学习闭环：把示例改成自己的选题</h2><p class="sub">四步法 + 自检清单</p><div class="card"><h3>选题四步法</h3>
+<ol>
+<li><b>定问题</b>：要分的是「覆盖类型」（水体/植被/建筑）还是「功能类型」（住宅/商业/工业）？前者用光谱+指数，后者需 POI/夜间灯光等辅助数据。</li>
+<li><b>定标签</b>：有没有现成标签栅格？没有就用 <code>sampleRegions</code> 从矢量样点取特征值，并按 7:3 划分训练/验证。</li>
+<li><b>定特征</b>：从三个示例的「波段+指数」库里选，解释每个特征为什么能分开你的类别——这是论文方法部分的核心段落。</li>
+<li><b>定评价</b>：二分类用 areaUnderROC/PR，多分类用 f1；论文还要报混淆矩阵、总体精度与 Kappa。</li>
+</ol>
+</div><div class="tw"><table><thead><tr><th>开题自检</th><th>通过标准</th></tr></thead><tbody><tr><td>标签与特征栅格是否同范围同分辨率</td><td>是；否则 reproject / resample 后再训练</td></tr><tr><td>每类训练样本是否足够且空间分散</td><td>是；集中在一块会过拟合</td></tr><tr><td>类别值是否从 1 开始且连续</td><td>是；避开 0 与 NoData 冲突</td></tr><tr><td>有没有独立验证集</td><td>有；train/val 分开，不用训练集报精度</td></tr><tr><td>结果能否被物理解释</td><td>能；指数重要性与类别光谱行为对得上</td></tr></tbody></table></div><div class="note "><span class="th">配套材料</span>三个官方原稿与教学注释版在 scripts/；全部算子签名、实测截图结论与手册差异在 docs/调试记录.md；E07 的《手绘笔记》《课后练习5题》可作课前预习与课后检测。</div></section>
+<div class="foot">地物分类 · OGE 监督分类三实例教程　|　三实例全部在线实测 success（2026-11-27, mzatun）<br/>
+配套阅读：E07 手绘笔记与课后练习 · E06 变化检测教程 · 调试记录.md</div>
+</div></body></html>

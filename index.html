@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="OGE（开放地球引擎）遥感智能计算教程专题：17 章 Python 编程指南 + 639 节点对象算子知识图谱 + 146 节点知识树星云图 + 8 篇专题教程 + 2 篇智能解译教程，嘉应学院遥感在线智能计算课程群成果，单文件离线可开。">
+<title>OGE 开放地球引擎 · 教程专题 · 嘉应学院遥感在线智能计算</title>
+<style>
+:root{
+  --bg:#f5f4fa; --card:#ffffff; --ink:#151327; --ink2:#443f60; --ink3:#78738f;
+  --line:#e5e2f0; --deep:#241a45; --violet:#5b46b8; --violet-soft:#f2efff; --violet-line:#c3b6f0;
+  --amber:#a86413; --amber-soft:#fff9ec; --amber-line:#f2d59b;
+  --teal:#0d7a6e; --teal-soft:#edfaf8; --teal-line:#8fded2;
+  --rose:#a82448; --rose-soft:#fff3f6; --rose-line:#f5b9c8;
+  --shadow:0 1px 2px rgba(28,20,55,.05),0 10px 26px rgba(28,20,55,.08);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.8;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+
+.hero{background:linear-gradient(135deg,#1d1436 0%,#3c2a6b 48%,#7a4bc2 100%);color:#fff;padding:60px 0 48px;margin-bottom:28px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-90px;top:-70px;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.18),rgba(255,255,255,0) 66%)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 26px;position:relative}
+.kicker{display:inline-block;font-size:12px;letter-spacing:1.2px;font-weight:600;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:99px;margin-bottom:16px}
+.hero h1{font-size:32px;line-height:1.28;margin:0 0 12px;font-weight:800;letter-spacing:-.3px}
+.hero p{margin:0;color:rgba(255,255,255,.93);font-size:14.6px;max-width:840px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-meta span{font-size:12.5px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);padding:5px 12px;border-radius:8px}
+.btn{display:inline-flex;align-items:center;gap:7px;margin-top:22px;background:#fff;color:#3c2a6b;font-weight:700;
+  font-size:13.5px;text-decoration:none;padding:9px 18px;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:none;margin-left:10px}
+
+section{margin-top:44px;scroll-margin-top:20px}
+.sec-h{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.sec-num{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:19px;background:var(--deep);color:#fff;font-weight:800}
+.sec-h h2{margin:0;font-size:22.5px;font-weight:800;letter-spacing:-.2px;line-height:1.32}
+.sec-h .sub{margin:2px 0 0;font-size:13.5px;color:var(--ink3)}
+.s2 .sec-num{background:var(--violet)} .s3 .sec-num{background:var(--amber)}
+.s4 .sec-num{background:var(--teal)} .s5 .sec-num{background:#3d6fbf} .s6 .sec-num{background:var(--rose)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);margin-bottom:16px}
+.card>h3{margin:0 0 8px;font-size:17px;font-weight:700}
+.card p{margin:9px 0}
+.lead{font-size:15px;color:var(--ink2)}
+b{color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:14px 0}
+.mini{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 17px;box-shadow:var(--shadow)}
+.mini h5{margin:0 0 6px;font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.mini p{margin:0;font-size:13.4px;color:var(--ink2);line-height:1.72}
+.dot{width:9px;height:9px;border-radius:99px;display:inline-block;flex:0 0 auto}
+.d-violet{background:#5b46b8}.d-amber{background:#a86413}.d-teal{background:#0d7a6e}.d-rose{background:#a82448}.d-blue{background:#3d6fbf}
+
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13.6px;background:#fff}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f3f1fb;font-weight:700;color:#33285c;font-size:12.6px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td code{background:#f0edfa;padding:1px 6px;border-radius:5px;font-size:12.5px;font-family:Consolas,monospace;color:#3a2d6b}
+
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(305px,1fr));gap:16px;margin:16px 0}
+.topic{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:19px 21px 17px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .12s ease,box-shadow .12s ease}
+.topic:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(28,20,55,.14)}
+.topic .t-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.topic .t-no{flex:0 0 auto;min-width:38px;height:34px;border-radius:10px;background:linear-gradient(135deg,#241a45,#5b46b8);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;padding:0 8px}
+.topic .t-title{font-size:15.8px;font-weight:800;line-height:1.36}
+.topic .t-desc{font-size:13.2px;color:var(--ink2);margin:2px 0 10px;flex:1;line-height:1.72}
+.topic .t-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.topic .t-chips span{font-size:11px;color:var(--ink3);background:#f4f2fb;border:1px solid var(--line);padding:2px 8px;border-radius:99px}
+.topic .t-go{font-size:12.5px;font-weight:700;color:var(--violet)}
+.topic.case .t-no{background:linear-gradient(135deg,#7c4a06,#b06f12)}
+.topic.case .t-go{color:var(--amber)}
+.topic.map .t-no{background:linear-gradient(135deg,#0a5f56,#0d8f80)}
+.topic.map .t-go{color:var(--teal)}
+.topic.ai .t-no{background:linear-gradient(135deg,#7d1c37,#b02348)}
+.topic.ai .t-go{color:var(--rose)}
+
+.note{background:var(--violet-soft);border:1px solid var(--violet-line);border-radius:11px;padding:13px 17px;margin:14px 0;font-size:13.4px;color:#3a2d6b}
+.note .th{display:block;font-weight:800;font-size:12px;letter-spacing:.5px;margin-bottom:5px}
+.tip{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:11px;padding:13px 17px;margin:14px 0;font-size:13.2px;color:#7a4508;line-height:1.75}
+.tip .th{display:block;font-weight:800;font-size:12px;letter-spacing:.5px;margin-bottom:5px;color:#8a4f08}
+.quote{background:#f4fae9;border-left:4px solid #6f9e1f;border-radius:0 10px 10px 0;padding:12px 18px;margin:14px 0;font-size:14px;color:#3f4d1c}
+.quote .lbl{display:block;font-size:11.5px;font-weight:700;color:#6f9e1f;letter-spacing:.6px;margin-bottom:4px}
+
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:14px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.step .st{font-size:12px;font-weight:800;color:var(--violet);letter-spacing:.6px}
+.step h5{margin:4px 0 6px;font-size:15px;font-weight:800}
+.step p{margin:0;font-size:13.2px;color:var(--ink2)}
+.step .time{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--ink3);background:#f4f2fb;border:1px solid var(--line);padding:2px 9px;border-radius:99px}
+
+.src{background:var(--rose-soft);border:1px solid var(--rose-line);border-radius:12px;padding:16px 20px}
+.src h5{margin:0 0 6px;font-size:14.5px;color:#8d1c37;font-weight:800}
+.src p,.src li{font-size:13.4px;color:#7c1a2e}
+.src ul{margin:6px 0 0;padding-left:20px}
+
+.sister{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fff;border:1px dashed var(--violet-line);border-radius:12px;padding:14px 18px;margin:26px 0 0;font-size:13.6px;color:var(--ink2)}
+.sister b{color:var(--violet)}
+.sister a{margin-left:auto;font-size:13px;font-weight:800;color:#0e7d99;text-decoration:none;border:1px solid #9fd6e0;background:#f0fbfd;border-radius:8px;padding:6px 13px}
+
+.foot{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink3);line-height:1.85}
+.foot b{color:var(--ink2)}
+.wm{position:fixed;right:10px;bottom:8px;font-size:11px;letter-spacing:.3px;font-weight:600;color:#5b5672;opacity:.5;z-index:120;
+  pointer-events:none;user-select:none;background:rgba(255,255,255,.4);padding:2px 8px;border-radius:6px}
+
+@media (max-width:760px){
+  .wrap{padding:0 14px 60px}
+  .hero{padding:42px 0 34px}
+  .hero h1{font-size:24px}
+  body{font-size:15px}
+  .topics,.grid,.path{grid-template-columns:1fr}
+}
+@media print{
+  .btn,.wm{display:none!important}
+  body{background:#fff}
+  .card,.topic,.mini,.step{box-shadow:none}
+  section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="kicker">嘉应学院 · 遥感在线智能计算课程群 · OGE 教学线</div>
+    <h1>OGE 开放地球引擎 · 教程专题</h1>
+    <p>GEE 那条线讲的是「云端对象怎么算」，这条线补的是「同一套对象—算子怎么用 Python 工程化地算」。17 章编程指南从对象家族讲到算法中心，639 节点知识图谱把 9 类对象与 10 类算子摊开，146 节点知识树按点亮顺序带路，再加 8 篇专题教程与 2 篇智能解译教程，全部单文件 HTML，双击离线可开。</p>
+    <div class="hero-meta">
+      <span>17 章 Python 指南</span>
+      <span>639 节点 · 647 关系</span>
+      <span>146 节点知识树</span>
+      <span>8 篇专题教程</span>
+      <span>2 篇智能解译</span>
+      <span>单文件 · 零依赖</span>
+    </div>
+    <a class="btn" href="#courses">课程体系四件套</a>
+    <a class="btn ghost" href="#topics">专题教程清单</a>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 1 -->
+  <section id="why">
+    <div class="sec-h">
+      <div class="sec-num">1</div>
+      <div><h2>为什么这条线和 GEE 并行</h2><p class="sub">同一套语汇，换一只手来操作</p></div>
+    </div>
+    <div class="card">
+      <p class="lead">两套平台的共同点比差异更值得先讲：都用<b>对象 + 算子 + 归约</b>描述遥感问题，都是「数据在云上、算力在服务端、脚本只描述算什么」。区别在于接口——GEE 走 JavaScript 的 Code Editor，OGE 走 <b>Python</b>。所以学生若只在 GEE 里点通脚本，换到 Python 工程环境常常断在「变量、函数、循环怎么写」；反过来只学过 Python 的学生，在 GEE 里又会断在「服务端对象不能当本地数组取」。</p>
+      <div class="quote"><span class="lbl">这条线的定位</span>
+        这条线不是 GEE 的替代品，而是<b>把同一套方法搬到 Python 侧再跑一遍</b>：对象还是那些对象，算子还是那些算子，但代码可以进脚本、进批处理、进论文复现链。两条线一起做，学生得到的不是会两个平台，而是同一套遥感计算思维能落在两种工具上。
+      </div>
+    </div>
+    <div class="grid">
+      <div class="mini"><h5><span class="dot d-violet"></span>语汇同构</h5><p>对象（影像、要素、集合）、算子（栅格 / 矢量 / CoverageCollection）、归约三层，两边一一对得上，迁移成本主要在语法。</p></div>
+      <div class="mini"><h5><span class="dot d-amber"></span>Python 接口</h5><p>同一个分析流程可以写成脚本反复跑、批量跑，这才是能进课题与论文的部分。</p></div>
+      <div class="mini"><h5><span class="dot d-teal"></span>机器契约视图</h5><p>编程指南附录 A 直接给出编号化的对象—算子契约（源自 OGE 编程手册 yaml v2.0），人和 AI 引用同一套编号。</p></div>
+      <div class="mini"><h5><span class="dot d-blue"></span>认知行双逻辑</h5><p>先认清对象关系（认知行），再排算子流程链（业务行）——教学方法论把这个顺序写成可复用的四步。</p></div>
+      <div class="mini"><h5><span class="dot d-rose"></span>本土案例</h5><p>专题链全部落在梅州：水体、海岸线、地形六因子、时序变化、NDVI 演变。</p></div>
+    </div>
+  </section>
+
+  <!-- 2 课程体系 -->
+  <section id="courses" class="s2">
+    <div class="sec-h">
+      <div class="sec-num">2</div>
+      <div><h2>课程体系 · 四件套</h2><p class="sub">手册打底、图谱查关系、星云树排顺序、方法论管教法</p></div>
+    </div>
+    <div class="topics">
+      <a class="topic" href="手册_OGE_Python编程指南_17章.html">
+        <div class="t-head"><span class="t-no">手册</span><span class="t-title">OGE Python 编程指南 · 学生交互手册</span></div>
+        <p class="t-desc">17 章全量未删减：平台简介、快速入门、核心对象（中文概念解读）、数据类型、栅格算子、矢量算子、CoverageCollection 算子、光谱指数实战、地形分析实战，直至算法中心实测增补。含 14 组 SVG 示意与交互动画、全文检索（按 / 唤起）、代码一键复制，附录 A 为对象—算子的机器契约视图。</p>
+        <div class="t-chips"><span>17 章全量</span><span>14 组 SVG</span><span>全文检索</span><span>代码可复制</span><span>机器契约视图</span></div>
+        <span class="t-go">打开手册 →</span>
+      </a>
+      <a class="topic map" href="知识图谱_对象算子_639节点.html">
+        <div class="t-head"><span class="t-no">图谱</span><span class="t-title">OGE 对象与算子知识图谱（完整版）</span></div>
+        <p class="t-desc">把 9 大对象、10 类算子、620 个算子摊成一张可查的关系网：639 节点 · 647 关系，按「认知行 · 双逻辑」着色，可筛对象族、追算子归属、看依赖与派生，是写作业卡壳时第一个该打开的东西。</p>
+        <div class="t-chips"><span>639 节点 · 647 关系</span><span>9 大对象</span><span>10 类算子</span><span>620 个算子</span></div>
+        <span class="t-go">打开知识图谱 →</span>
+      </a>
+      <a class="topic map" href="知识树_星云图_146节点.html">
+        <div class="t-head"><span class="t-no">星云</span><span class="t-title">遥感智能云计算 · 知识树 / 星云图</span></div>
+        <p class="t-desc">146 节点的结构化检索卡片库，加上「点亮档案」：每掌握一个知识点就核对判据点亮一颗，进度留档，适合当课堂上机打卡与期末自检的进度条。</p>
+        <div class="t-chips"><span>146 节点</span><span>检索卡片库</span><span>点亮档案</span><span>上机打卡</span></div>
+        <span class="t-go">打开星云图 →</span>
+      </a>
+      <a class="topic" href="方法论_认知行双逻辑.html">
+        <div class="t-head"><span class="t-no">教法</span><span class="t-title">「认知行 · 双逻辑」教学方法论</span></div>
+        <p class="t-desc">六节讲清这套课怎么教：方法论起源 → 四步教学法 → 对象组织逻辑（对象关系图谱）→ 业务逻辑（算子流程链）→ 如何在实验中落地 → 与 GEE 教学的对比。是这套教程的「为什么这样排」。</p>
+        <div class="t-chips"><span>四步教学法</span><span>对象关系图谱</span><span>算子流程链</span><span>与 GEE 对比</span></div>
+        <span class="t-go">打开方法论 →</span>
+      </a>
+    </div>
+    <div class="note"><span class="th">四件套怎么配</span>
+      上课顺序：先读<b>方法论</b>知道这课怎么走，再翻<b>手册</b>跑通第一个程序，卡壳时查<b>图谱</b>确认对象与算子的归属，最后用<b>星云图</b>核对还差哪几颗没点亮。
+    </div>
+  </section>
+
+  <!-- 3 专题教程 -->
+  <section id="topics" class="s3">
+    <div class="sec-h">
+      <div class="sec-num">3</div>
+      <div><h2>专题教程 · 按实验编号走</h2><p class="sub">每篇都是一个完整链条：原理 → 逻辑 → 过程 → 复盘</p></div>
+    </div>
+
+    <a class="topic case" href="E03_检索镶嵌裁剪_专题研究报告.html" style="margin-bottom:18px">
+      <div class="t-head"><span class="t-no">E03</span><span class="t-title">OGE 中的卫星检索 · 镶嵌 · 裁剪 —— 专题研究报告</span></div>
+      <p class="t-desc">一条链条三种走法，全篇对照：先讲三段链条的原理，再给路线 A 矢量驱动检索（一次完成三件事）、路线 B 矩形检索 + 镶嵌（不裁剪）、路线 C GDAL 掩膜裁剪（13 参链路），最后收在三个裁剪算子的区别与选型速查、失分点上。这篇是后面所有专题的地基——找数据、拼影像、切范围。</p>
+      <div class="t-chips"><span>三段链条</span><span>三条路线对照</span><span>三算子区别</span><span>选型速查</span><span>失分点</span></div>
+      <span class="t-go">打开专题报告 →</span>
+    </a>
+
+    <div class="tw">
+    <table>
+      <tr><th style="width:86px">编号</th><th>教程</th><th>解决的问题</th></tr>
+      <tr><td><b>E04</b></td><td><a href="E04_NDVI演变分析_实验报告_学生版.html" style="color:#3a2d6b;font-weight:700;text-decoration:none">实验报告 · 梅州 NDVI 演变分析（学生版）</a></td><td>学生实验报告的写法范式：结论先说 → 对象 → 业务逻辑 → 操作步骤 → 结果分析 → 问题与修正 → 结论适用范围</td></tr>
+      <tr><td><b>E04</b></td><td><a href="E04_DN辐亮度反射率三级换算.html" style="color:#3a2d6b;font-weight:700;text-decoration:none">DN、辐亮度与反射率：一个像元值的三级台阶</a></td><td>为什么指数能消噪、又为什么会被偏移骗；在 OGE 上逐级算，并给出「什么时候用哪一级」的场景判断</td></tr>
+      <tr><td><b>E04</b></td><td><a href="E04_EVI波段法计算全流程.html" style="color:#3a2d6b;font-weight:700;text-decoration:none">从 DN 到 EVI：波段法计算全流程</a></td><td>指数谱系与 EVI 的常数来由、LAI 的身份、三种路径里为何走波段法，附公式注解与勘误、五个必踩坑与自检清单</td></tr>
+      <tr><td><b>E05</b></td><td><a href="E05_梅州地形综合分析_原理逻辑过程.html" style="color:#3a2d6b;font-weight:700;text-decoration:none">梅州地形综合分析专题</a></td><td>DEM 与六因子基础 → 对象与算子的组织逻辑 → 算子链与数据流 → 代码逐段 → 迁移修正九处与剩余风险 → 可迁移套路速查</td></tr>
+      <tr><td><b>E06</b></td><td><a href="E06_时序变化检测_原理逻辑过程.html" style="color:#3a2d6b;font-weight:700;text-decoration:none">时序变化检测 · 原理逻辑过程</a></td><td>先分清「变化」与「差异」，再讲影像选择与 OGE 时序算子，22 步逐段拆解 + 六个坑 + 可接的选题与参考文献</td></tr>
+      <tr><td><b>E09</b></td><td><a href="E09_海岸线提取_原理逻辑过程.html" style="color:#3a2d6b;font-weight:700;text-decoration:none">海岸线提取 · 原理 / 逻辑 / 过程</a></td><td>数据对象 → 业务本质 → 逐步拆解（含实测截图）→ 复盘固定阈值 0 与 OTSU 大津法的关系 → 官方签名核对与勘误翻案</td></tr>
+      <tr><td><b>E10</b></td><td><a href="E10_梅州水体提取_原理逻辑过程.html" style="color:#3a2d6b;font-weight:700;text-decoration:none">梅州水体提取 · 原理 / 逻辑 / 过程</a></td><td>结论先行 → 先认对象再谈算子 → 三问 + 两个选型决策 → 五步操作 → 阈值讨论 → 复盘调试踩坑教了什么</td></tr>
+    </table>
+    </div>
+    <div class="tip"><span class="th">按什么顺序做</span>
+      E03 打地基（找数据 / 拼影像 / 切范围）→ E04 把像元值算明白（三级换算 → 指数 → 报告写法）→ E05 地形六因子 → E06 时序变化。E09、E10 是同一套水体思路的两个尺度假：区域尺度与线状边界，可以并着做。
+    </div>
+  </section>
+
+  <!-- 4 智能解译 -->
+  <section id="ai" class="s4">
+    <div class="sec-h">
+      <div class="sec-num">4</div>
+      <div><h2>智能解译 · 从分类到分割</h2><p class="sub">先定粒度与输出形态，再挑算法</p></div>
+    </div>
+    <div class="topics">
+      <a class="topic ai" href="E07_遥感智能解译算法教程.html">
+        <div class="t-head"><span class="t-no">E07</span><span class="t-title">遥感智能解译算法教程 · 场景 / 原理 / 逻辑 / 过程</span></div>
+        <p class="t-desc">九个任务、一条主线：先给判据（定粒度与输出形态），再逐类讲场景分类、像素级监督分类、语义分割、目标识别（旋转框）、实例分割、面向对象分割、变化检测——每类都说清「什么任务该用它、它的边界在哪」。</p>
+        <div class="t-chips"><span>九个任务</span><span>判据先行</span><span>语义分割</span><span>旋转框识别</span><span>实例分割</span></div>
+        <span class="t-go">打开解译教程 →</span>
+      </a>
+      <a class="topic ai" href="E07_地物分类_监督分类三实例.html">
+        <div class="t-head"><span class="t-no">E07</span><span class="t-title">地物分类 · 监督分类三实例</span></div>
+        <p class="t-desc">从像元到类别：四问筛选法选数据、OGE 分类算子清单、三个实例共用同一骨架的三种写法（换的是样本与判别器，不是结构）、实测踩过的五个边界坑，以及分类结果怎么进论文。</p>
+        <div class="t-chips"><span>四问筛选法</span><span>分类算子</span><span>三实例同骨架</span><span>五个坑</span><span>进论文</span></div>
+        <span class="t-go">打开分类教程 →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 5 学习顺序 -->
+  <section id="path" class="s5">
+    <div class="sec-h">
+      <div class="sec-num">5</div>
+      <div><h2>建议的学习顺序</h2><p class="sub">三段递进：跑通、走链、进解译</p></div>
+    </div>
+    <div class="path">
+      <div class="step">
+        <div class="st">第一阶段</div>
+        <h5>手册打底，跑通第一个程序</h5>
+        <p>读平台简介与快速入门，认对象家族与数据类型，把第一个 OGE 程序跑出结果；卡壳先查附录 A 的机器契约视图。</p>
+        <span class="time">约 4 小时 · 手册第 1–4 章</span>
+      </div>
+      <div class="step">
+        <div class="st">第二阶段</div>
+        <h5>专题链：从找数据到算指数</h5>
+        <p>E03 走通检索 / 镶嵌 / 裁剪三条路线，E04 把 DN→辐亮度→反射率→指数的账算清，E05、E06 接着做地形与变化。</p>
+        <span class="time">约 8 小时 · E03–E06</span>
+      </div>
+      <div class="step">
+        <div class="st">第三阶段</div>
+        <h5>分类与智能解译</h5>
+        <p>E07 两篇合看：先用判据选粒度，再按三实例改写自己的样本与区域，最后照 NDVI 报告的结构写成一份能交的成果。</p>
+        <span class="time">约 5 小时 · E07 与报告写法</span>
+      </div>
+    </div>
+    <div class="tip"><span class="th">两条纪律</span>
+      先在小区块跑通再放大到全域；每个算子都回图谱核一次签名与参数，别靠记忆写参数名。
+    </div>
+  </section>
+
+  <!-- 6 版权 -->
+  <section id="copy" class="s6">
+    <div class="sec-h">
+      <div class="sec-num">6</div>
+      <div><h2>来源与版权说明</h2><p class="sub">平台、数据与重编范围</p></div>
+    </div>
+    <div class="src">
+      <h5>⚠ 请先读这一段</h5>
+      <p><b>平台：</b>OGE（开放地球引擎）的平台归属、接口与配额条款以其官方文档为准，本教程只记录课程内的使用口径；文中如涉及与 GEE 的对比，均为教学视角的对照，不代表平台方的官方说明。</p>
+      <p><b>数据：</b>教程使用的 Landsat / Sentinel / SRTM 等影像与地形产品，版权与使用条款归各数据提供方，使用前请阅读对应数据集说明。</p>
+      <ul>
+        <li>教程由嘉应学院遥感在线智能计算课程群的「教程智能体」整理与二次开发，按「原理 → 逻辑 → 过程」重构章节、绘制示意图、编写排错与复盘，<b>不包含、不分发任何原始影像数据文件</b>；</li>
+        <li>算子签名与参数以你当前使用的 OGE 版本为准，平台更新后界面与接口可能变化，遇到签名不一致先核对官方文档；</li>
+        <li>区域结论只对梅州研究区与对应时间窗成立，换区域需重做阈值与样本；</li>
+        <li>仅用于教学与学习交流，不作商业用途；引用请注明「嘉应学院遥感在线智能计算课程群整理」。</li>
+      </ul>
+    </div>
+    <div class="sister">
+      <b>姊妹专题</b>
+      <span>同一个课程群的 GEE 侧：专题 0–7 脚本案例、两篇区域实战、80 节点星云树与 85 节点四视图。</span>
+      <a href="https://mzatun.github.io/gee-tutorial/" target="_blank" rel="noopener">去 GEE 专题 →</a>
+    </div>
+  </section>
+
+  <div class="foot">
+    <b>OGE 开放地球引擎 · 教程专题 · 嘉应学院遥感在线智能计算课程群</b><br>
+    教程制作：© mzatun.github.io ｜ 结构：为什么并行 / 课程体系四件套 / 专题教程 / 智能解译 / 学习顺序 / 版权说明<br>
+    全部页面为单文件 HTML，双击即可离线打开；知识图谱与代码示例均内联，无外部依赖。
+  </div>
+
+</div>
+
+<div class="wm">© mzatun.github.io</div>
+
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>「认知行 · 双逻辑」教学方法论</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"Microsoft YaHei",sans-serif; background:#f5f7fa; color:#333; line-height:1.8; }
+  .container { max-width:960px; margin:0 auto; padding:30px 20px; }
+  h1 { text-align:center; color:#1a73e8; font-size:28px; margin-bottom:10px; }
+  .subtitle { text-align:center; color:#666; margin-bottom:30px; font-size:14px; }
+  h2 { color:#1a73e8; font-size:22px; margin:30px 0 15px; padding-bottom:8px; border-bottom:2px solid #e8f0fe; }
+  h3 { color:#333; font-size:18px; margin:20px 0 10px; }
+  p { margin-bottom:12px; font-size:15px; }
+  ul, ol { margin-left:25px; margin-bottom:12px; }
+  li { margin-bottom:6px; font-size:14px; }
+  .card { background:#fff; border-radius:10px; padding:20px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+  .highlight { background:#e8f0fe; border-left:4px solid #1a73e8; padding:12px 16px; border-radius:0 6px 6px 0; margin:15px 0; }
+  .warning { background:#fef7e0; border-left:4px solid #fbbc04; padding:12px 16px; border-radius:0 6px 6px 0; margin:15px 0; }
+  .danger { background:#fce8e6; border-left:4px solid #ea4335; padding:12px 16px; border-radius:0 6px 6px 0; margin:15px 0; }
+  .success { background:#e6f4ea; border-left:4px solid #34a853; padding:12px 16px; border-radius:0 6px 6px 0; margin:15px 0; }
+  table { width:100%; border-collapse:collapse; margin:15px 0; font-size:14px; }
+  th { background:#1a73e8; color:#fff; padding:10px; text-align:left; }
+  td { padding:8px 10px; border-bottom:1px solid #eee; }
+  tr:hover { background:#f5f7fa; }
+  .svg-container { text-align:center; margin:20px 0; background:#fff; padding:15px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+  .quote { font-size:18px; color:#1a73e8; text-align:center; font-weight:bold; margin:20px 0; padding:15px; background:#e8f0fe; border-radius:8px; }
+  .footer { text-align:center; color:#999; font-size:12px; margin-top:40px; padding:20px; }
+  code { background:#f0f0f0; padding:2px 6px; border-radius:3px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🎯 「认知行 · 双逻辑」教学方法论</h1>
+<p class="subtitle">课程：遥感智能计算（基于云平台脚本编程：OGE / GEE）· 版本 v1.0 · 2026-09-09</p>
+
+<div class="card">
+<h2>一、方法论起源</h2>
+<p>在云平台遥感编程教学中，常见的问题是：<strong>学生只会"抄代码跑通"，但不理解"为什么是这些对象、为什么是这个算子顺序"</strong>。遇到新场景就不会做，到处找示例代码。</p>
+<p>根源在于：传统教学只讲"认知"（原理）和"行"（代码），缺少中间的<strong>逻辑桥梁</strong>——对象之间的组织关系和算子之间的业务流程。</p>
+<p>本方法论在原有「认知行」基础上，融入<strong>两种逻辑</strong>，形成完整的教学闭环。</p>
+</div>
+
+<div class="card">
+<h2>二、核心框架：四步教学法</h2>
+<div class="svg-container">
+
+<svg viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:900px;">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#666"/>
+    </marker>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a73e8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4285f4;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#34a853;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4caf50;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fbbc04;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ff9800;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ea4335;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e53935;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- 四个步骤 -->
+  <rect x="20" y="50" width="180" height="100" rx="12" fill="url(#g1)"/>
+  <text x="110" y="85" text-anchor="middle" fill="white" font-size="16" font-weight="bold">认知（原理）</text>
+  <text x="110" y="110" text-anchor="middle" fill="white" font-size="12">为什么做？</text>
+  <text x="110" y="128" text-anchor="middle" fill="white" font-size="12">遥感原理</text>
+
+  <rect x="240" y="50" width="180" height="100" rx="12" fill="url(#g2)"/>
+  <text x="330" y="85" text-anchor="middle" fill="white" font-size="16" font-weight="bold">对象逻辑</text>
+  <text x="330" y="110" text-anchor="middle" fill="white" font-size="12">涉及哪些对象？</text>
+  <text x="330" y="128" text-anchor="middle" fill="white" font-size="12">对象关系图谱</text>
+
+  <rect x="460" y="50" width="180" height="100" rx="12" fill="url(#g3)"/>
+  <text x="550" y="85" text-anchor="middle" fill="white" font-size="16" font-weight="bold">业务逻辑</text>
+  <text x="550" y="110" text-anchor="middle" fill="white" font-size="12">用哪些算子？</text>
+  <text x="550" y="128" text-anchor="middle" fill="white" font-size="12">算子流程链</text>
+
+  <rect x="680" y="50" width="180" height="100" rx="12" fill="url(#g4)"/>
+  <text x="770" y="85" text-anchor="middle" fill="white" font-size="16" font-weight="bold">行（实践）</text>
+  <text x="770" y="110" text-anchor="middle" fill="white" font-size="12">代码怎么写？</text>
+  <text x="770" y="128" text-anchor="middle" fill="white" font-size="12">调试运行</text>
+
+  <!-- 箭头 -->
+  <line x1="200" y1="100" x2="240" y2="100" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="420" y1="100" x2="460" y2="100" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="640" y1="100" x2="680" y2="100" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 反思回路 -->
+  <path d="M 770 150 Q 770 180 450 180 Q 110 180 110 150" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+  <text x="450" y="195" text-anchor="middle" fill="#999" font-size="11">反思与迁移（为什么这样设计）</text>
+</svg>
+
+</div>
+
+<table>
+<tr><th>步骤</th><th>层次</th><th>核心问题</th><th>教学产出</th><th>学生能力</th></tr>
+<tr><td>① 场景与认知</td><td>原理</td><td>为什么要做？遥感原理是什么？</td><td>场景描述 + 原理说明</td><td>理解问题背景</td></tr>
+<tr><td>② 对象关系图谱</td><td>对象逻辑</td><td>涉及哪些对象？它们之间什么关系？</td><td>对象类型谱系 + 转换矩阵</td><td>建立数据模型认知</td></tr>
+<tr><td>③ 算子流程链</td><td>业务逻辑</td><td>用哪些算子？什么顺序？为什么选这个？</td><td>算子流程图 + 选型决策树</td><td>掌握解题方法</td></tr>
+<tr><td>④ 代码实践</td><td>行</td><td>代码怎么写？怎么调试？</td><td>可运行脚本 + 调试记录</td><td>动手能力 + 排错能力</td></tr>
+</table>
+
+<div class="highlight">
+<strong>关键原则：先画图，后写代码。</strong>学生在写代码前，必须先画出对象关系图和算子流程图。<strong>画对了图，代码就成功了 80%</strong>。
+</div>
+</div>
+
+<div class="card">
+<h2>三、对象组织逻辑（对象关系图谱）</h2>
+
+<h3>3.1 为什么要讲对象逻辑？</h3>
+<p>OGE/GEE 有十几种对象类型，学生最容易懵的就是：这个算子的输入应该是什么类型？我手上的对象怎么转换成需要的类型？</p>
+<div class="danger">
+<strong>80% 的报错根源是对象类型不匹配。</strong>例如 E03 中 <code>Feature.geometry</code> 返回 String，而 <code>Coverage.clip</code> 需要 OGEGeometry，类型不匹配导致报错。
+</div>
+
+<h3>3.2 对象类型谱系（全局认知）</h3>
+<div class="svg-container">
+
+<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:800px;">
+  <defs>
+    <marker id="arrow2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#666"/>
+    </marker>
+  </defs>
+  <!-- 标题 -->
+  <text x="400" y="25" text-anchor="middle" font-size="16" font-weight="bold" fill="#333">OGE 对象类型谱系</text>
+
+  <!-- 栅格侧 -->
+  <rect x="30" y="50" width="340" height="160" rx="8" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="200" y="75" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a73e8">栅格侧（Raster）</text>
+
+  <rect x="50" y="90" width="130" height="45" rx="6" fill="white" stroke="#1a73e8"/>
+  <text x="115" y="110" text-anchor="middle" font-size="12" font-weight="bold">CoverageCollection</text>
+  <text x="115" y="126" text-anchor="middle" font-size="10" fill="#666">多景影像集合</text>
+
+  <rect x="220" y="90" width="130" height="45" rx="6" fill="white" stroke="#1a73e8"/>
+  <text x="285" y="110" text-anchor="middle" font-size="12" font-weight="bold">Coverage</text>
+  <text x="285" y="126" text-anchor="middle" font-size="10" fill="#666">单景影像</text>
+
+  <rect x="220" y="155" width="130" height="45" rx="6" fill="white" stroke="#1a73e8"/>
+  <text x="285" y="175" text-anchor="middle" font-size="12" font-weight="bold">Band</text>
+  <text x="285" y="191" text-anchor="middle" font-size="10" fill="#666">波段</text>
+
+  <line x1="180" y1="112" x2="220" y2="112" stroke="#666" stroke-width="1.5" marker-end="url(#arrow2)"/>
+  <text x="200" y="105" text-anchor="middle" font-size="9" fill="#666">mosaic()</text>
+  <line x1="285" y1="135" x2="285" y2="155" stroke="#666" stroke-width="1.5" marker-end="url(#arrow2)"/>
+  <text x="300" y="148" font-size="9" fill="#666">selectBands()</text>
+
+  <!-- 矢量侧 -->
+  <rect x="430" y="50" width="340" height="160" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="2"/>
+  <text x="600" y="75" text-anchor="middle" font-size="14" font-weight="bold" fill="#34a853">矢量侧（Vector）</text>
+
+  <rect x="450" y="90" width="130" height="45" rx="6" fill="white" stroke="#34a853"/>
+  <text x="515" y="110" text-anchor="middle" font-size="12" font-weight="bold">FeatureCollection</text>
+  <text x="515" y="126" text-anchor="middle" font-size="10" fill="#666">多要素集合</text>
+
+  <rect x="620" y="90" width="130" height="45" rx="6" fill="white" stroke="#34a853"/>
+  <text x="685" y="110" text-anchor="middle" font-size="12" font-weight="bold">Feature</text>
+  <text x="685" y="126" text-anchor="middle" font-size="10" fill="#666">单要素</text>
+
+  <rect x="620" y="155" width="130" height="45" rx="6" fill="white" stroke="#34a853"/>
+  <text x="685" y="175" text-anchor="middle" font-size="12" font-weight="bold">Geometry</text>
+  <text x="685" y="191" text-anchor="middle" font-size="10" fill="#666">几何对象</text>
+
+  <line x1="580" y1="112" x2="620" y2="112" stroke="#666" stroke-width="1.5" marker-end="url(#arrow2)"/>
+  <line x1="685" y1="135" x2="685" y2="155" stroke="#666" stroke-width="1.5" marker-end="url(#arrow2)"/>
+  <text x="700" y="148" font-size="9" fill="#c5221f">⚠ .geometry→String</text>
+
+  <!-- 其他对象 -->
+  <rect x="30" y="240" width="740" height="100" rx="8" fill="#fef7e0" stroke="#fbbc04" stroke-width="2"/>
+  <text x="400" y="265" text-anchor="middle" font-size="14" font-weight="bold" fill="#b06000">其他对象</text>
+
+  <rect x="60" y="280" width="100" height="40" rx="6" fill="white" stroke="#fbbc04"/>
+  <text x="110" y="305" text-anchor="middle" font-size="11" font-weight="bold">Kernel</text>
+
+  <rect x="190" y="280" width="100" height="40" rx="6" fill="white" stroke="#fbbc04"/>
+  <text x="240" y="305" text-anchor="middle" font-size="11" font-weight="bold">Process</text>
+
+  <rect x="320" y="280" width="100" height="40" rx="6" fill="white" stroke="#fbbc04"/>
+  <text x="370" y="305" text-anchor="middle" font-size="11" font-weight="bold">Map</text>
+
+  <rect x="450" y="280" width="100" height="40" rx="6" fill="white" stroke="#fbbc04"/>
+  <text x="500" y="305" text-anchor="middle" font-size="11" font-weight="bold">Task</text>
+
+  <rect x="580" y="280" width="100" height="40" rx="6" fill="white" stroke="#fbbc04"/>
+  <text x="630" y="305" text-anchor="middle" font-size="11" font-weight="bold">Service</text>
+
+  <!-- 交叉关系 -->
+  <text x="400" y="370" text-anchor="middle" font-size="11" fill="#666">Coverage.clip(Coverage, Geometry) ← 栅格+矢量交叉操作</text>
+  <text x="400" y="390" text-anchor="middle" font-size="11" fill="#c5221f">⚠ 80%报错根源：对象类型不匹配</text>
+</svg>
+
+</div>
+
+<h3>3.3 对象转换矩阵（解题关键）</h3>
+<table>
+<tr><th>源对象 → 目标对象</th><th>算子/方法</th><th>典型场景</th><th>注意事项</th></tr>
+<tr><td>CoverageCollection → Coverage</td><td><code>mosaic()</code></td><td>多景镶嵌</td><td>可选 method: cat/median/max</td></tr>
+<tr><td>Coverage → Coverage</td><td><code>toFloat()</code></td><td>类型转换</td><td>数学运算前必做</td></tr>
+<tr><td>Coverage + Geometry → Coverage</td><td><code>clip()</code></td><td>按边界裁剪</td><td>geom 必须是 OGEGeometry</td></tr>
+<tr><td>Feature → String</td><td><code>Feature.geometry</code></td><td>提取几何</td><td>⚠ 返回 WKT 字符串，不是 Geometry！</td></tr>
+<tr><td>Coordinates → Geometry</td><td><code>Geometry.Polygon/MultiPolygon</code></td><td>内建几何</td><td>需指定 CRS</td></tr>
+<tr><td>String → Geometry</td><td>❌ 无直接转换</td><td>—</td><td>不可用</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>四、业务逻辑（算子流程链）</h2>
+
+<h3>4.1 为什么要讲业务逻辑？</h3>
+<p>学生往往知道单个算子怎么用，但不知道<strong>解决一个完整问题需要哪些算子、什么顺序、为什么选这个而不是那个</strong>。</p>
+
+<h3>4.2 算子流程依赖图</h3>
+<div class="svg-container">
+
+<svg viewBox="0 0 800 180" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:800px;">
+  <defs>
+    <marker id="arrow3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#666"/>
+    </marker>
+  </defs>
+  <text x="400" y="25" text-anchor="middle" font-size="15" font-weight="bold" fill="#333">算子流程依赖图（以影像镶嵌裁剪为例）</text>
+
+  <rect x="20" y="50" width="100" height="50" rx="6" fill="#e8f0fe" stroke="#1a73e8"/>
+  <text x="70" y="72" text-anchor="middle" font-size="11" font-weight="bold">检索</text>
+  <text x="70" y="88" text-anchor="middle" font-size="9" fill="#666">getCoverageCollection</text>
+
+  <rect x="140" y="50" width="80" height="50" rx="6" fill="#e8f0fe" stroke="#1a73e8"/>
+  <text x="180" y="72" text-anchor="middle" font-size="11" font-weight="bold">镶嵌</text>
+  <text x="180" y="88" text-anchor="middle" font-size="9" fill="#666">mosaic</text>
+
+  <rect x="240" y="50" width="80" height="50" rx="6" fill="#e8f0fe" stroke="#1a73e8"/>
+  <text x="280" y="72" text-anchor="middle" font-size="11" font-weight="bold">转浮点</text>
+  <text x="280" y="88" text-anchor="middle" font-size="9" fill="#666">toFloat</text>
+
+  <rect x="340" y="50" width="80" height="50" rx="6" fill="#e8f0fe" stroke="#1a73e8"/>
+  <text x="380" y="72" text-anchor="middle" font-size="11" font-weight="bold">选波段</text>
+  <text x="380" y="88" text-anchor="middle" font-size="9" fill="#666">selectBands</text>
+
+  <rect x="440" y="50" width="100" height="50" rx="6" fill="#e6f4ea" stroke="#34a853"/>
+  <text x="490" y="72" text-anchor="middle" font-size="11" font-weight="bold">内建几何</text>
+  <text x="490" y="88" text-anchor="middle" font-size="9" fill="#666">MultiPolygon</text>
+
+  <rect x="560" y="50" width="80" height="50" rx="6" fill="#fce8e6" stroke="#ea4335"/>
+  <text x="600" y="72" text-anchor="middle" font-size="11" font-weight="bold">裁剪</text>
+  <text x="600" y="88" text-anchor="middle" font-size="9" fill="#666">clip</text>
+
+  <rect x="660" y="50" width="80" height="50" rx="6" fill="#fef7e0" stroke="#fbbc04"/>
+  <text x="700" y="72" text-anchor="middle" font-size="11" font-weight="bold">导出</text>
+  <text x="700" y="88" text-anchor="middle" font-size="9" fill="#666">export</text>
+
+  <line x1="120" y1="75" x2="140" y2="75" stroke="#666" stroke-width="1.5" marker-end="url(#arrow3)"/>
+  <line x1="220" y1="75" x2="240" y2="75" stroke="#666" stroke-width="1.5" marker-end="url(#arrow3)"/>
+  <line x1="320" y1="75" x2="340" y2="75" stroke="#666" stroke-width="1.5" marker-end="url(#arrow3)"/>
+  <line x1="420" y1="75" x2="440" y2="75" stroke="#666" stroke-width="1.5" marker-end="url(#arrow3)"/>
+  <line x1="540" y1="75" x2="560" y2="75" stroke="#666" stroke-width="1.5" marker-end="url(#arrow3)"/>
+  <line x1="640" y1="75" x2="660" y2="75" stroke="#666" stroke-width="1.5" marker-end="url(#arrow3)"/>
+
+  <!-- 依赖说明 -->
+  <text x="400" y="130" text-anchor="middle" font-size="11" fill="#c5221f">⚠ 不能跳步：不toFloat→结果全黑；不选波段→无法渲染；不内建几何→类型不匹配</text>
+  <text x="400" y="150" text-anchor="middle" font-size="11" fill="#666">每一步的输出 = 下一步的输入</text>
+</svg>
+
+</div>
+
+<h3>4.3 算子选型决策树（以裁剪为例）</h3>
+<div class="warning">
+<strong>需要按矢量边界裁剪影像？</strong><br>
+├─ 能获取 Geometry 对象（本地坐标内建）？→ <code>Coverage.clip</code>（★推荐，零重采样）<br>
+├─ 只有 FeatureCollection，且平台 GDAL 可用？→ <code>clipRasterByMaskLayerByGDAL</code>（代码简洁）<br>
+└─ 复杂掩膜需求？→ <code>rasterize + mask</code>（备选）
+</div>
+
+<h3>4.4 教学要点</h3>
+<ul>
+<li><strong>选型意识</strong>：同一个目标可能有多个算子，要根据平台能力、数据特点、精度要求选择</li>
+<li><strong>流程意识</strong>：算子不是孤立的，是有依赖关系的链条，不能跳步</li>
+<li><strong>参数完整性</strong>：算子简介页的参数 ≠ 实际调用参数，以 sampleCode 为准</li>
+<li><strong>平台能力边界</strong>：先验证平台能力再定方案，不能假设 GEE 能用的 OGE 也能用</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>五、如何在实验中落地</h2>
+
+<h3>5.1 每个实验统一用「四步模板」</h3>
+<div class="highlight">
+实验X：[专题名称]<br>
+├─ 一、场景与认知（为什么做 + 遥感原理）<br>
+├─ 二、对象关系图谱（涉及哪些对象 + 转换关系图）<br>
+├─ 三、算子流程链（用哪些算子 + 流程图 + 选型理由）<br>
+├─ 四、代码实践（完整脚本 + 分步注释）<br>
+└─ 五、调试与反思（常见坑 + 错误归因 + 替代方案）
+</div>
+
+<h3>5.2 建立课程级知识库</h3>
+<ul>
+<li><strong>对象类型速查表</strong>：每种对象的创建方式、可用方法、常见转换</li>
+<li><strong>算子选型手册</strong>：按应用场景分类，每个场景列出可选算子、优缺点、适用条件</li>
+<li><strong>错误归因表</strong>：按报错信息分类，对应到根因</li>
+</ul>
+
+<h3>5.3 教学实施建议</h3>
+<ol>
+<li><strong>课前</strong>：学生预习对象类型和算子列表</li>
+<li><strong>课中</strong>：先带学生画对象关系图和算子流程图，再写代码</li>
+<li><strong>课后</strong>：要求学生在实验报告中画出自己的对象关系图和算子流程图</li>
+<li><strong>考核</strong>：不仅看代码是否跑通，还要看对象关系和算子流程是否理解正确</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>六、与 GEE 教学的对比</h2>
+<table>
+<tr><th>维度</th><th>OGE</th><th>GEE</th></tr>
+<tr><td>调用方式</td><td><code>service.getProcess("Xxx.yyy").execute(...)</code></td><td><code>ee.Xxx.yyy(...)</code></td></tr>
+<tr><td>对象模型</td><td>类似（Coverage=Image）</td><td>类似</td></tr>
+<tr><td>算子能力</td><td>部分算子不可用（平台权限/未实现）</td><td>更完善</td></tr>
+<tr><td>惰性求值</td><td>是</td><td>是</td></tr>
+<tr><td>教学重点</td><td>平台能力边界 + 算子选型</td><td>函数式编程 + 并行处理</td></tr>
+</table>
+<div class="success">
+<strong>对象逻辑和业务逻辑在两个平台是通用的</strong>，只是具体的算子/函数名称不同。学生掌握了方法论，可以在两个平台间迁移。
+</div>
+</div>
+
+<div class="quote">
+先画图，后写代码；先理解对象，再选择算子；先验证平台，再定方案。
+</div>
+
+<div class="footer">
+<p>本文档由钟广锐 + AI 助手（虾仔）共同整理 · 2026-09-09</p>
+<p>「认知行·双逻辑」教学方法论 · 仅供教学参考</p>
+</div>
+
+</div>
+</body>
+</html>

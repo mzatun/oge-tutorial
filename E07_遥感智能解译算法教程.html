@@ -1,0 +1,1435 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>遥感智能解译算法教程 · 场景 / 原理 / 逻辑 / 过程</title><style>
+:root{
+  --bg:#f2f8f7; --card:#ffffff; --ink:#0e2429; --ink2:#3d585d; --ink3:#71888c;
+  --line:#dbe9e6; --grid:#e8f2f0;
+  --teal:#0f9d8f; --teal-d:#0a7c72; --teal-soft:#e6f7f4; --teal-line:#9fe0d6;
+  --blue:#1c6fa8; --blue-soft:#eaf4fb; --blue-line:#a9cfe4;
+  --amber:#8a5200; --amber-soft:#fff8e8; --amber-line:#f0d29a;
+  --rose:#a8385a; --rose-soft:#fdf0f4; --rose-line:#efb9cb;
+  --violet:#5b45a8; --violet-soft:#f1eefb; --violet-line:#c9c0ea;
+  --code:#0c2026;
+  --shadow:0 1px 2px rgba(10,40,45,.04),0 10px 28px rgba(10,40,45,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.8;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--teal-d)}
+.shell{display:grid;grid-template-columns:274px minmax(0,1fr);min-height:100vh}
+body.collapsed .shell{grid-template-columns:0 minmax(0,1fr)}
+body.collapsed .side{display:none}
+
+/* ---------- 侧栏 ---------- */
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:#fbfefd;
+  border-right:1px solid var(--line);padding:22px 16px 46px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 16px;border-bottom:1px solid var(--line)}
+.brand .mk{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#0f9d8f,#1c6fa8);
+  color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.brand b{font-size:14px;letter-spacing:.2px}
+.brand small{display:block;font-size:11.5px;color:var(--ink3);font-weight:400}
+.side-h{font-size:11px;letter-spacing:1.4px;color:var(--ink3);font-weight:700;margin:18px 6px 6px}
+.toc a{display:block;text-decoration:none;color:var(--ink2);font-size:13.5px;padding:6px 9px;border-radius:7px;line-height:1.5}
+.toc a:hover{background:var(--teal-soft);color:var(--teal-d)}
+.toc a.active{background:var(--teal);color:#fff;font-weight:700}
+.toc a.active .n{color:#c9f3ec}
+.grp-row{display:flex;align-items:center;gap:2px}
+.grp-row>a{flex:1 1 auto}
+.chev{flex:0 0 auto;width:24px;height:24px;border:0;background:transparent;color:var(--ink3);
+  font-size:15px;line-height:1;cursor:pointer;border-radius:6px;padding:0}
+.chev:hover{background:var(--teal-soft);color:var(--teal-d)}
+.subs{margin:0 0 4px 10px;padding-left:8px;border-left:1px dashed var(--line);display:none}
+.subs.open{display:block}
+.subs a{font-size:12.5px;color:var(--ink3);padding:4px 8px}
+.n{display:inline-block;min-width:22px;color:var(--ink3);font-variant-numeric:tabular-nums;font-size:12px}
+.side-foot{margin-top:22px;padding:12px 9px 0;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3);line-height:1.7}
+
+/* ---------- 顶栏 ---------- */
+.main{min-width:0}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(242,248,247,.94);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .in{display:flex;align-items:center;gap:12px;padding:9px 26px;max-width:1180px;margin:0 auto}
+.burger{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:9px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.burger span{display:block;width:16px;height:2px;background:var(--ink2);position:relative}
+.burger span:before,.burger span:after{content:"";position:absolute;left:0;width:16px;height:2px;background:var(--ink2)}
+.burger span:before{top:-5px}.burger span:after{top:5px}
+.topbar b{font-size:13.5px}
+.topbar .hint{font-size:11.5px;color:var(--ink3);margin-left:auto}
+.pbar{height:2px;background:transparent}
+.pbar i{display:block;height:2px;width:0;background:linear-gradient(90deg,#0f9d8f,#1c6fa8)}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;padding:46px 0 40px;border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(900px 380px at 82% -18%,rgba(28,111,168,.16),transparent 62%),
+    radial-gradient(760px 340px at 8% 118%,rgba(15,157,143,.15),transparent 60%),
+    linear-gradient(180deg,#f7fdfb,#eef7f5)}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:34px 34px;mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
+.hero .in{position:relative;max-width:1180px;margin:0 auto;padding:0 40px}
+.kicker{display:inline-block;font-size:11.5px;letter-spacing:1.6px;font-weight:700;color:var(--teal-d);
+  background:#fff;border:1px solid var(--teal-line);padding:5px 13px;border-radius:99px}
+.hero h1{margin:16px 0 12px;font-size:34px;line-height:1.28;font-weight:800;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--teal-d)}
+.hero .lead{max-width:760px;color:var(--ink2);font-size:15px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.meta span{font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line);
+  padding:5px 11px;border-radius:8px}
+.meta b{color:var(--teal-d)}
+
+/* ---------- 正文 ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:8px 40px 90px}
+section{margin-top:52px;scroll-margin-top:64px}
+.sec-h{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.sec-num{flex:0 0 auto;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:16px;font-weight:800;color:#fff;background:var(--teal)}
+.sec-h h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.3px;line-height:1.32}
+.sec-h .sub{margin:3px 0 0;font-size:13px;color:var(--ink3)}
+.t-blue .sec-num{background:var(--blue)}
+.t-violet .sec-num{background:var(--violet)}
+.t-amber .sec-num{background:#b07a12}
+.t-rose .sec-num{background:var(--rose)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;
+  box-shadow:var(--shadow);margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:17.5px;font-weight:700;line-height:1.45}
+.card h3 .tag{font-size:12px;font-weight:600;color:var(--ink3);margin-left:8px}
+.card p{margin:9px 0}
+.card ul,.card ol{margin:9px 0;padding-left:22px}
+.card li{margin:5px 0}
+.lead{color:var(--ink2)}
+.quote{background:#f7fbfa;border-left:3px solid var(--teal);border-radius:0 10px 10px 0;
+  padding:12px 17px;margin:12px 0;font-size:13.5px;color:#2f4f52}
+.quote .lbl{display:block;font-size:11px;font-weight:700;color:var(--teal-d);letter-spacing:.8px;margin-bottom:4px}
+
+/* 表格 */
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f4faf9;font-weight:700;color:#274a4e;font-size:12px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td code,p code,li code{background:#eef5f4;padding:1px 5px;border-radius:4px;font-size:12px;
+  font-family:Consolas,"JetBrains Mono",monospace;color:#0c3a3a}
+
+/* 卡片网格 */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0}
+.mini{background:#fbfefd;border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.mini h5{margin:0 0 6px;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:flex-start}
+.mini p{margin:5px 0;font-size:13px;color:var(--ink2)}
+.mini .k{font-size:12px;color:var(--ink3)}
+.dot{width:8px;height:8px;border-radius:99px;display:inline-block;flex:0 0 auto;margin-top:7px}
+.d-teal{background:var(--teal)}.d-blue{background:var(--blue)}.d-amber{background:#d99a1e}
+.d-violet{background:var(--violet)}.d-rose{background:var(--rose)}
+
+/* 提示块 */
+.tip{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:10px;
+  padding:12px 16px;margin:13px 0;font-size:12.8px;line-height:1.76;color:#6b3f00}
+.tip .th{display:block;font-weight:800;font-size:11.5px;letter-spacing:.6px;margin-bottom:4px;color:#8a5200}
+.tip ul{margin:3px 0 0;padding-left:18px}
+.tip li{margin:4px 0}
+.tip b{color:#5c3200}
+.note{background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:10px;
+  padding:12px 16px;margin:13px 0;font-size:13px;color:#1b3f60}
+.note .th{display:block;font-weight:800;font-size:11.5px;letter-spacing:.6px;margin-bottom:4px}
+.note.good{background:var(--teal-soft);border-color:var(--teal-line);color:#0d4a45}
+.note.danger{background:var(--rose-soft);border-color:var(--rose-line);color:#7c2942}
+.formula{background:#0c2026;color:#d9ece8;border-radius:10px;padding:14px 18px;margin:13px 0;
+  font-family:Consolas,"JetBrains Mono",monospace;font-size:13px;line-height:2;overflow-x:auto;
+  white-space:pre-wrap}
+.formula .hl{color:#7fe3c8;font-weight:700}
+.formula .dim{color:#8aa8a5}
+.formula sub,.formula sup{font-size:.72em;padding:0 .12em;line-height:0}
+
+/* 流程链 */
+.pipe{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:14px 0 6px}
+.pipe .chip{background:#f6fbfa;border:1px solid var(--line);border-radius:9px;padding:8px 11px;
+  font-size:12px;color:var(--ink2);flex:1 1 128px;min-width:112px;line-height:1.5}
+.pipe .chip b{display:block;font-size:11px;color:var(--teal-d);letter-spacing:.5px}
+.pipe .arw{align-self:center;color:#9db8b4;font-size:13px;flex:0 0 auto;padding:0 1px}
+
+/* 代码 */
+.codebox{border:1px solid #17343b;border-radius:12px;overflow:hidden;background:var(--code);margin:12px 0}
+.code-h{display:flex;align-items:center;gap:8px;padding:8px 13px;background:#113037;
+  border-bottom:1px solid #1c444d;color:#cfe9e4;font-size:11.5px;flex-wrap:wrap}
+.code-h .lang{font-weight:800;letter-spacing:.5px;color:#9fe3c0}
+.code-h .ev{font-size:10.5px;border:1px solid #2f5b63;border-radius:5px;padding:1px 6px;color:#a8c9c4}
+.code-h .ev.v3{border-color:#6b5a2f;color:#e3c98a}
+.code-h .ev.v2{border-color:#2f5f6b;color:#9fd4e3}
+.code-h .copy{margin-left:auto;background:#1b4751;color:#d5eeea;border:1px solid #2f616b;
+  border-radius:6px;font-size:11px;padding:3px 9px;cursor:pointer}
+.code-h .copy:hover{background:#245a66}
+pre{margin:0;padding:15px 17px;overflow-x:auto;font-family:Consolas,"JetBrains Mono",monospace;
+  font-size:12.8px;line-height:1.72;color:#d9ece8;tab-size:4}
+.k{color:#7ec8ff}.s{color:#9fe3c0}.c{color:#7f9c9a;font-style:italic}
+
+/* 语言标签页 */
+.langtabs{margin:12px 0}
+.tabbar{display:flex;gap:6px;margin-bottom:0}
+.tabbar button{border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:12px;
+  font-weight:700;padding:6px 14px;border-radius:8px 8px 0 0;cursor:pointer;border-bottom-color:transparent}
+.tabbar button.on{background:var(--teal-soft);border-color:var(--teal-line);color:var(--teal-d)}
+.pane{display:block}
+html.js .pane[data-pane]{display:none}
+html.js .pane.on{display:block}
+
+/* 证据标签 */
+.ev{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.4px;border-radius:5px;
+  padding:1px 5px;vertical-align:1px;border:1px solid #cfd9d7;color:#5b7370;background:#f6faf9}
+.ev.v2{border-color:#a9cfe4;color:#1c6fa8;background:#eef7fd}
+.ev.v3{border-color:#f0d29a;color:#8a5200;background:#fff8e8}
+.ev.x{border-color:#efb9cb;color:#a8385a;background:#fdf0f4}
+
+/* SVG */
+.diagram{width:100%;height:auto;display:block;margin:10px 0 2px}
+.nd{fill:#eef7f6;stroke:#a9d8d1;stroke-width:1.2}
+.nd-strong{fill:#0f9d8f;stroke:#0a7c72;stroke-width:1.2}
+.nd-blue{fill:#eef5fb;stroke:#a9cfe4;stroke-width:1.2}
+.nd-data{fill:#fff8e8;stroke:#f0d29a;stroke-width:1.2}
+.nd-out{fill:#fdf0f4;stroke:#efb9cb;stroke-width:1.2}
+.ln{stroke:#9db8b4;stroke-width:1.3;fill:none}
+.ln-d{stroke:#c3d8d4;stroke-width:1.2;fill:none;stroke-dasharray:5 4}
+.sep{stroke:#dbe9e6;stroke-width:1;stroke-dasharray:4 5}
+.t-h{font-size:12.5px;font-weight:800;fill:#fff}
+.t-h2{font-size:12px;font-weight:700;fill:#0e2429}
+.t-s{font-size:10.2px;fill:#5f7a7e}
+.t-on{font-size:10.2px;fill:#d7f5ef;font-weight:600}
+.t-band{font-size:10.5px;fill:#71888c;letter-spacing:.3px}
+
+/* 结尾 */
+.foot{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;
+  color:var(--ink3);line-height:1.85}
+.foot b{color:var(--ink2)}
+.top{position:fixed;right:22px;bottom:22px;z-index:30;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;display:none;
+  box-shadow:var(--shadow);font-size:16px}
+.scrim{display:none}
+@media (max-width:920px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;width:280px;z-index:70;transform:translateX(-101%);
+    transition:transform .22s ease;box-shadow:12px 0 30px rgba(10,40,45,.12)}
+  body.navopen .side{transform:none}
+  body.collapsed .side{display:block;transform:translateX(-101%)}
+  body.navopen .scrim{display:block;position:fixed;inset:0;background:rgba(10,30,35,.3);z-index:65}
+  .wrap,.hero .in,.topbar .in{padding-left:18px;padding-right:18px}
+  .hero h1{font-size:26px}
+  .sec-h h2{font-size:20px}
+  .sec-num{width:40px;height:40px;font-size:14px}
+  body{font-size:15px}
+  .card{padding:18px 16px}
+  .tw table{min-width:620px}
+  .tb-params table{min-width:620px}
+  .langtabs .tabbar{flex-wrap:wrap}
+  .pipe{gap:6px}
+  .pipe .chip{padding:7px 9px;font-size:12px}
+  .pipe .arw{font-size:12px}
+}
+@media print{
+  .side,.topbar,.top,.scrim{display:none!important}
+  body{background:#fff}
+  .shell{display:block}
+  .card{box-shadow:none;break-inside:avoid}
+  .codebox{background:#fff;border-color:#ccc}
+  pre{color:#111}.k{color:#0a4d94}.s{color:#1d7a4f}.c{color:#666}
+  section{break-inside:avoid}
+}
+</style></head><body><div class="shell"><aside class="side" id="side"><div class="brand"><div class="mk">RS</div><div><b>遥感智能解译</b><small>场景 · 原理 · 逻辑 · 过程</small></div></div><div class="side-h">目录 / CONTENTS</div><div class="toc"><a href="#s0"><span class="n">00</span>导读：九个任务，一条主线</a><a href="#s1"><span class="n">01</span>判据：先定粒度与输出形态</a><div class="grp"><div class="grp-row"><a href="#s2"><span class="n">02</span>场景分类</a><button class="chev" aria-label="展开子目录">+</button></div><div class="subs"><a href="#s2-scene">场景与判据</a><a href="#s2-principle">原理</a><a href="#s2-logic">逻辑</a><a href="#s2-process">过程与两套实现</a></div></div><div class="grp"><div class="grp-row"><a href="#s3"><span class="n">03</span>像素级分类 · 监督分类</a><button class="chev" aria-label="展开子目录">+</button></div><div class="subs"><a href="#s3-scene">场景与判据</a><a href="#s3-principle">原理</a><a href="#s3-logic">逻辑</a><a href="#s3-process">过程与两套实现</a></div></div><div class="grp"><div class="grp-row"><a href="#s4"><span class="n">04</span>语义分割</a><button class="chev" aria-label="展开子目录">+</button></div><div class="subs"><a href="#s4-scene">场景与判据</a><a href="#s4-principle">原理</a><a href="#s4-logic">逻辑</a><a href="#s4-process">过程与两套实现</a></div></div><div class="grp"><div class="grp-row"><a href="#s5"><span class="n">05</span>目标识别 · 旋转框</a><button class="chev" aria-label="展开子目录">+</button></div><div class="subs"><a href="#s5-scene">场景与判据</a><a href="#s5-principle">原理</a><a href="#s5-logic">逻辑</a><a href="#s5-process">过程与两套实现</a></div></div><div class="grp"><div class="grp-row"><a href="#s6"><span class="n">06</span>实例分割</a><button class="chev" aria-label="展开子目录">+</button></div><div class="subs"><a href="#s6-scene">场景与判据</a><a href="#s6-principle">原理</a><a href="#s6-logic">逻辑</a><a href="#s6-process">过程与两套实现</a></div></div><div class="grp"><div class="grp-row"><a href="#s7"><span class="n">07</span>面向对象分割</a><button class="chev" aria-label="展开子目录">+</button></div><div class="subs"><a href="#s7-scene">场景与判据</a><a href="#s7-principle">原理</a><a href="#s7-logic">逻辑</a><a href="#s7-process">过程与两套实现</a></div></div><div class="grp"><div class="grp-row"><a href="#s8"><span class="n">08</span>变化检测</a><button class="chev" aria-label="展开子目录">+</button></div><div class="subs"><a href="#s8-scene">场景与判据</a><a href="#s8-principle">原理</a><a href="#s8-logic">逻辑</a><a href="#s8-process">过程与两套实现</a></div></div><div class="grp"><div class="grp-row"><a href="#s9"><span class="n">09</span>全景分割</a><button class="chev" aria-label="展开子目录">+</button></div><div class="subs"><a href="#s9-scene">场景与判据</a><a href="#s9-principle">原理</a><a href="#s9-logic">逻辑</a><a href="#s9-process">过程与两套实现</a></div></div><div class="grp"><div class="grp-row"><a href="#s10"><span class="n">10</span>时序动态监测</a><button class="chev" aria-label="展开子目录">+</button></div><div class="subs"><a href="#s10-scene">场景与判据</a><a href="#s10-principle">原理</a><a href="#s10-logic">逻辑</a><a href="#s10-process">过程与两套实现</a></div></div><a href="#s11"><span class="n">11</span>复盘：指标、陷阱与平台边界</a><a href="#s12"><span class="n">12</span>来源与证据说明</a></div><div class="side-foot">左栏可折叠。点章节标题跳转；点 + 展开该章的四个小节。<br>代码均标注证据等级：V2 结构完整、V3 依官方签名。</div></aside><div class="main">
+<div class="topbar"><div class="in">
+  <button class="burger" id="burger" aria-label="折叠目录"><span></span></button>
+  <b>遥感智能解译算法教程</b>
+  <span class="hint">场景 · 原理 · 逻辑 · 过程</span>
+</div><div class="pbar"><i id="pbar"></i></div></div>
+
+<header class="hero"><div class="in">
+  <span class="kicker">遥感智能解译 · 算法教程</span>
+  <h1>九个解译任务，一条从<em>像元</em>到<em>单体</em>的管线</h1>
+  <p class="lead">同一幅影像，问法不同，输出对象就不同：一个标签、一张分类图、一组图斑、一批旋转框、一条时间曲线。把“场景—原理—逻辑—过程”拆开，再分别给出 Python 与 GEE 两套实现，算法选型就不再靠背名字。</p>
+  <div class="meta">
+    <span>平台：<b>Python 本地栈</b> / <b>GEE 云端栈</b></span>
+    <span><b>9</b> 个任务 · <b>18</b> 段代码 · <b>2</b> 张结构图</span>
+    <span>结构：<b>情景 → 原理 → 逻辑 → 过程</b></span>
+    <span>证据等级：<b>V2 / V3</b> 贯穿</span>
+  </div>
+</div></header>
+<div class="wrap"><section id="s0" class=""><div class="sec-h"><div class="sec-num">00</div><div><h2>导读：九个任务，一条主线</h2><p class="sub">表格里的名字很多，数据对象只有五类：影像、样本、模型、标签、产品</p></div></div>
+<div class="card">
+  <div class="quote"><span class="lbl">原文 · 任务谱系（用户提供）</span>
+  遥感影像的智能解译已从早期的像素级分类，发展为涵盖目标、场景、变化等多维度的技术体系。下表系统梳理当前主流的分类与解译任务，涵盖目标识别、语义分割、实例分割、变化检测（动态识别）等核心内容，并补充场景分类、面向对象分类、全景分割等方向。</div>
+  <p class="lead">这张表解决“有哪些任务”，本页解决“每个任务在数据上到底做了什么、为什么这样做、两套平台怎么落地”。九个任务按空间粒度从粗到细排列，读者可以顺着一条线读，也可以按需跳章。</p>
+<div class="tw"><table class=""><thead><tr><th>#</th><th>任务</th><th>输出对象</th><th>监督信号</th><th>代表算法</th><th>主指标</th></tr></thead><tbody><tr><td>1</td><td>场景分类</td><td>整幅或格网的类别标签</td><td>影像级标签</td><td>ResNet / ViT / Swin；BoVW + SVM</td><td>OA、混淆矩阵</td></tr><tr><td>2</td><td>像素级分类</td><td>单波段类别图（逐像元）</td><td>像元或面样本</td><td>随机森林、SVM；FCN / U-Net</td><td>OA、Kappa、PA/UA</td></tr><tr><td>3</td><td>语义分割</td><td>同尺寸类别掩膜</td><td>像元级掩膜</td><td>U-Net、DeepLabv3+、SegFormer</td><td>IoU、F1、Dice</td></tr><tr><td>4</td><td>目标识别</td><td>旋转框 + 类别 + 角度</td><td>八点或四点多边形</td><td>YOLO-OBB、Oriented R-CNN</td><td>mAP@0.5、AP50/75</td></tr><tr><td>5</td><td>实例分割</td><td>逐实例掩膜 + 类别</td><td>实例多边形</td><td>Mask R-CNN、Cascade Mask R-CNN</td><td>mask AP、mask IoU</td></tr><tr><td>6</td><td>面向对象分割</td><td>对象（超像素/图斑）+ 类别</td><td>对象级样本</td><td>SNIC / SLIC + 随机森林</td><td>OA、图斑正确率</td></tr><tr><td>7</td><td>变化检测</td><td>变化二值图或变化类型图</td><td>双期影像 + 变化标签</td><td>差值/Otsu；BIT、ChangeFormer</td><td>F1、IoU、OA</td></tr><tr><td>8</td><td>全景分割</td><td>每像素唯一 (段 id, 类)</td><td>实例 + 语义标注</td><td>Mask2Former、Panoptic FPN、K-Net</td><td>PQ = SQ × RQ</td></tr><tr><td>9</td><td>时序监测</td><td>趋势、断点、物候参数</td><td>时间序列 + 类别标签</td><td>谐波拟合、CCDC、LandTrendr、LSTM/TCN</td><td>RMSE、断点命中率</td></tr></tbody></table></div>
+  <div class="note"><span class="th">读法</span>每章固定四节：<b>场景</b>（什么时候用、什么时候不该用）、<b>原理</b>（数学与机制）、<b>逻辑</b>（数据流与型变点）、<b>过程</b>（Python 与 GEE 两套实现、参数、验收）。只想知道选型看第 01 章；想复现看各章过程。</div>
+</div>
+
+<div class="card">
+  <h3>0.1 任务谱系：按“输出对象的形状”分组</h3>
+  <p class="lead">九个任务可归为三域加一个时相维度。像元域输出逐像素标签，对象域输出图斑，目标域输出框或单体；变化与时序把时间轴接进来。</p>
+  <svg class="diagram" viewBox="0 0 920 372" role="img" aria-label="遥感解译任务谱系图">
+    <rect x="300" y="10" width="320" height="46" rx="10" class="nd-strong"/>
+    <text x="460" y="31" text-anchor="middle" class="t-h">遥感影像智能解译</text>
+    <text x="460" y="47" text-anchor="middle" class="t-on">输出对象决定任务类型，不决定算法</text>
+    <path class="ln" d="M460 56 V82"/>
+    <path class="ln" d="M150 82 H780"/>
+    <path class="ln" d="M150 82 V100"/><path class="ln" d="M460 82 V100"/><path class="ln" d="M780 82 V100"/>
+
+    <rect x="24" y="100" width="252" height="40" rx="9" class="nd-blue"/>
+    <text x="150" y="125" text-anchor="middle" class="t-h2">像元域 · 每个像素一个标签</text>
+    <path class="ln" d="M44 140 V284"/>
+    <path class="ln" d="M44 166 H58"/><path class="ln" d="M44 222 H58"/><path class="ln" d="M44 278 H58"/>
+    <rect x="58" y="148" width="214" height="38" rx="8" class="nd"/>
+    <text x="165" y="163" text-anchor="middle" class="t-h2">场景分类</text>
+    <text x="165" y="177" text-anchor="middle" class="t-s">整幅影像 → 一个标签</text>
+    <rect x="58" y="204" width="214" height="38" rx="8" class="nd"/>
+    <text x="165" y="219" text-anchor="middle" class="t-h2">像素级分类</text>
+    <text x="165" y="233" text-anchor="middle" class="t-s">光谱 + 指数 → 类别图</text>
+    <rect x="58" y="260" width="214" height="38" rx="8" class="nd"/>
+    <text x="165" y="275" text-anchor="middle" class="t-h2">语义分割</text>
+    <text x="165" y="289" text-anchor="middle" class="t-s">编码器-解码器 → 连续掩膜</text>
+
+    <rect x="308" y="100" width="284" height="40" rx="9" class="nd-blue"/>
+    <text x="450" y="125" text-anchor="middle" class="t-h2">对象域 · 先分块再判断</text>
+    <path class="ln" d="M328 140 V284"/>
+    <path class="ln" d="M328 166 H342"/><path class="ln" d="M328 222 H342"/>
+    <rect x="342" y="148" width="246" height="38" rx="8" class="nd"/>
+    <text x="465" y="163" text-anchor="middle" class="t-h2">面向对象分割</text>
+    <text x="465" y="177" text-anchor="middle" class="t-s">超像素/图斑 → 对象标签</text>
+    <rect x="342" y="204" width="246" height="38" rx="8" class="nd"/>
+    <text x="465" y="219" text-anchor="middle" class="t-h2">实例分割</text>
+    <text x="465" y="233" text-anchor="middle" class="t-s">检测 + 掩膜 → 单体轮廓</text>
+
+    <rect x="640" y="100" width="256" height="40" rx="9" class="nd-blue"/>
+    <text x="768" y="125" text-anchor="middle" class="t-h2">目标域 · 框与单体</text>
+    <path class="ln" d="M660 140 V284"/>
+    <path class="ln" d="M660 166 H674"/><path class="ln" d="M660 222 H674"/>
+    <rect x="674" y="148" width="216" height="38" rx="8" class="nd"/>
+    <text x="782" y="163" text-anchor="middle" class="t-h2">目标识别</text>
+    <text x="782" y="177" text-anchor="middle" class="t-s">旋转框 + 类别 + 角度</text>
+    <rect x="674" y="204" width="216" height="38" rx="8" class="nd"/>
+    <text x="782" y="219" text-anchor="middle" class="t-h2">全景分割</text>
+    <text x="782" y="233" text-anchor="middle" class="t-s">things + stuff 统一编号</text>
+
+    <line x1="24" y1="306" x2="896" y2="306" class="sep"/>
+    <rect x="24" y="318" width="872" height="44" rx="9" class="nd-data"/>
+    <text x="460" y="338" text-anchor="middle" class="t-h2">时相维度：变化检测（两期离散对比） / 时序监测（连续序列拟合）</text>
+    <text x="460" y="353" text-anchor="middle" class="t-s">两者复用上面的像元与对象输出，只多了一个时间轴</text>
+  </svg>
+  <div class="tip"><span class="th">小字 · 这张图怎么用</span><ul>
+    <li>先看输出对象的形状，再看算法名。算法是手段，输出对象才决定样本怎么标、指标怎么算。</li>
+    <li>“实例分割”同时出现在对象域与目标域：它既需要检测框定位，也需要掩膜描边，所以两边的样本规范都要满足。</li>
+    <li>全景分割不是第十种新任务，而是把语义（stuff）与实例（things）合成一张唯一编号的图。</li>
+  </ul></div>
+</div>
+</section><section id="s1" class=""><div class="sec-h"><div class="sec-num">01</div><div><h2>判据：先定粒度与输出形态</h2><p class="sub">选错任务，后面调参再久也救不回来</p></div></div>
+<div class="card">
+  <h3>1.1 三问定任务</h3>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>问输出形状</h5><p>你要的答案是一个名词、一张图、一组图斑、一批框，还是一条曲线？答案的形状直接对应任务。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>问空间粒度</h5><p>整幅、格网、像元、对象、单体。粒度越细，标注成本越高，指标也越依赖边界质量。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>问时间维度</h5><p>单期、双期、连续序列。双期问“变没变”，序列问“怎么变、什么时候变”。</p></div>
+  </div>
+  <div class="note"><span class="th">一句话判据</span>如果客户的问题能用“哪里、几个、多大”回答，就不要用场景分类；如果需要每个像素都有类，就不要用目标检测。</div>
+</div>
+
+<div class="card">
+  <h3>1.2 选型对照表</h3>
+<div class="tw"><table class=""><thead><tr><th>你的问题</th><th>应选任务</th><th>为什么</th><th>常见误选</th></tr></thead><tbody><tr><td>这幅影像/这个格网属于哪一类</td><td>场景分类</td><td>只需要全局语义，不需要位置</td><td>用像素分类再投票，成本高且边界噪声大</td></tr><tr><td>每个像素是什么地物</td><td>像素级分类 / 语义分割</td><td>输出是逐像元类别或掩膜</td><td>把语义分割当成实例分割，无法分栋计数</td></tr><tr><td>这栋楼、这棵树的轮廓</td><td>实例分割</td><td>同类别也要分开个体</td><td>用语义分割，相邻建筑粘连成一片</td></tr><tr><td>船在哪里、朝哪个方向</td><td>目标识别（OBB）</td><td>输出定位框与角度</td><td>用水平框，背景占比高、密集目标互相压制</td></tr><tr><td>这块地由哪些图斑构成</td><td>面向对象分割</td><td>对象内部同质，按图斑统计</td><td>逐像元分类后椒盐噪声严重</td></tr><tr><td>两期之间哪里变了</td><td>变化检测</td><td>双期对比，输出变化位置</td><td>只做单期分类再人工比对，漏检累积</td></tr><tr><td>这块地这些年怎么变的</td><td>时序监测</td><td>连续序列拟合趋势与断点</td><td>两期变化检测，丢掉中间过程</td></tr><tr><td>一张图里所有要素都要</td><td>全景分割</td><td>things 与 stuff 统一编号</td><td>语义 + 实例分开出图，无法合并统计</td></tr></tbody></table></div>
+  <div class="tip"><span class="th">小字 · 容易混的三组</span><ul>
+    <li><b>语义分割 vs 实例分割</b>：前者只回答“是什么”，同类连片；后者回答“是哪一栋”，每栋独立掩膜。</li>
+    <li><b>对象分割 vs 语义分割</b>：对象分割先分块再分类，块内光谱同质；语义分割端到端逐像元预测，边界靠网络学。</li>
+    <li><b>变化检测 vs 时序监测</b>：前者通常是两期离散对比，后者是连续序列，能给出断点年份与恢复速率。</li>
+  </ul></div>
+</div>
+
+<div class="card">
+  <h3>1.3 统一管线：所有任务都走同一条链</h3>
+  <p class="lead">九个任务的差别在“特征”和“决策”两段，前后的数据准备与产品输出高度复用。看清这条链，换任务时只需替换中间两段。</p>
+  <svg class="diagram" viewBox="0 0 920 268" role="img" aria-label="遥感解译统一管线与视图数据分界">
+    <rect x="20" y="22" width="196" height="62" rx="9" class="nd"/>
+    <text x="118" y="44" text-anchor="middle" class="t-h2">影像与样本</text>
+    <text x="118" y="60" text-anchor="middle" class="t-s">多波段立方体 / 点面样本</text>
+    <text x="118" y="75" text-anchor="middle" class="t-s">几何、投影、掩膜</text>
+    <path class="ln" d="M216 53 H244"/><path class="ln" d="M236 48 L244 53 L236 58"/>
+    <rect x="244" y="22" width="196" height="62" rx="9" class="nd"/>
+    <text x="342" y="44" text-anchor="middle" class="t-h2">特征与模型</text>
+    <text x="342" y="60" text-anchor="middle" class="t-s">光谱、指数、纹理、切片</text>
+    <text x="342" y="75" text-anchor="middle" class="t-s">RF / CNN / Transformer</text>
+    <path class="ln" d="M440 53 H468"/><path class="ln" d="M460 48 L468 53 L460 58"/>
+    <rect x="468" y="22" width="196" height="62" rx="9" class="nd"/>
+    <text x="566" y="44" text-anchor="middle" class="t-h2">决策与后处理</text>
+    <text x="566" y="60" text-anchor="middle" class="t-s">argmax / 阈值 / NMS / 众数</text>
+    <text x="566" y="75" text-anchor="middle" class="t-s">最小图斑、形态学、投票</text>
+    <path class="ln" d="M664 53 H692"/><path class="ln" d="M684 48 L692 53 L684 58"/>
+    <rect x="692" y="22" width="208" height="62" rx="9" class="nd-out"/>
+    <text x="796" y="44" text-anchor="middle" class="t-h2">产品</text>
+    <text x="796" y="60" text-anchor="middle" class="t-s">类别图 / 矢量 / 统计表</text>
+    <text x="796" y="75" text-anchor="middle" class="t-s">曲线、报告、瓦片服务</text>
+
+    <line x1="20" y1="112" x2="900" y2="112" class="sep"/>
+    <text x="460" y="132" text-anchor="middle" class="t-band">↑ 以上每段都要落到磁盘或云端资产，才算改了数据</text>
+
+    <rect x="20" y="146" width="424" height="96" rx="9" class="nd-data"/>
+    <text x="232" y="170" text-anchor="middle" class="t-h2">视图层：只影响“看见什么”</text>
+    <text x="232" y="190" text-anchor="middle" class="t-s">Map.addLayer、palette、ui.Chart、geemap 显示</text>
+    <text x="232" y="208" text-anchor="middle" class="t-s">改配色、改缩放、改图层顺序，结果数值不变</text>
+    <text x="232" y="226" text-anchor="middle" class="t-s">截图好看不代表分类对了</text>
+    <rect x="476" y="146" width="424" height="96" rx="9" class="nd-out"/>
+    <text x="688" y="170" text-anchor="middle" class="t-h2">数据层：决定“结果是什么”</text>
+    <text x="688" y="190" text-anchor="middle" class="t-s">classify、reduceRegions、Export.image.toDrive</text>
+    <text x="688" y="208" text-anchor="middle" class="t-s">样本划分、阈值、后处理参数都在这一层</text>
+    <text x="688" y="226" text-anchor="middle" class="t-s">验收要查这一层的混淆矩阵与像元统计</text>
+  </svg>
+  <div class="tip"><span class="th">小字 · 为什么先画这条分界线</span><ul>
+    <li>最常见的事故是把 Map.addLayer 的预览当成成果：预览按屏幕尺度重采样，小图斑会被抹掉。</li>
+    <li>GEE 里真正把数据搬出来的是 Export 或 getInfo 后的本地写盘；只 print 不导出，任务结束就没有资产。</li>
+    <li>改样本划分、阈值、后处理参数会改数值；改调色板只改颜色。判断“这次改动是否影响结论”，看它落在哪一层。</li>
+  </ul></div>
+</div>
+</section><section id="s2" class=""><div class="sec-h"><div class="sec-num">02</div><div><h2>场景分类</h2><p class="sub">整幅影像换一个标签，用空间位置换类内不变性</p></div></div>
+<div class="card" id="s2-scene">
+  <h3>2.1 场景：什么时候只配一个标签</h3>
+  <p class="lead">场景分类回答“这幅图整体是什么”，不回答“在哪里、几个、什么形状”。它是九类任务里唯一主动丢弃空间位置的一类。</p>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>适用</h5><p>影像库检索与索引、宏观土地覆盖统计、地理国情普查的区域标签、给下游任务提供预训练骨干。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>不适用</h5><p>需要位置、边界、个数或面积的任务；一幅图里同时存在多种地物时，单标签会把它们平均掉。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>输出对象</h5><p>一个类别标签、一组 K 类概率，或格网单元的类别占比向量。三种输出对应三种下游用法。</p></div>
+  </div>
+<div class="tw"><table class=""><thead><tr><th>落地形态</th><th>输入单元</th><th>输出</th><th>典型用途</th></tr></thead><tbody><tr><td>整幅单标签</td><td>一幅影像或一个瓦片</td><td>1 个类别</td><td>影像入库、相册检索</td></tr><tr><td>切片投票</td><td>256×256 或 512×512 图块</td><td>K 类概率后聚合</td><td>大幅影像的场景判定</td></tr><tr><td>格网占比</td><td>1 km 或 5 km 网格</td><td>各类别面积占比向量</td><td>区域土地覆盖结构统计、场景分类训练特征</td></tr><tr><td>瓦片向量</td><td>固定尺寸瓦片</td><td>嵌入向量</td><td>相似影像检索、聚类与弱标注</td></tr></tbody></table></div>
+  <div class="tip"><span class="th">小字 · 先想清楚要哪一种</span><ul>
+    <li>“这幅影像是什么场景”与“这个县的土地覆盖结构”不是同一个问题。前者一个标签，后者一个占比向量。</li>
+    <li>占比向量可以直接当特征再训练分类器，这条路径在 GEE 上比端到端 CNN 更现实。</li>
+    <li>场景标签的标注成本最低，但类间边界最模糊：密集住宅与商业区、农田与草地常年互相错分。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s2-principle">
+  <h3>2.2 原理：把空间位置压掉，只留全局语义</h3>
+  <p>两条技术路线并存。经典路线是词袋模型（BoVW）：在影像上提取 SIFT 等局部特征，用 k-means 聚成“视觉词”，统计词频直方图，再交给 SVM。深度路线是卷积或 Transformer 骨干，经全局池化得到一个向量，最后 softmax 分类。</p>
+  <div class="formula"><span class="dim">// 深度路线的前向计算</span>
+z = g(x)          <span class="dim">g: backbone + 全局池化，输出 K 维 logits</span>
+p(y=i|x) = exp(z<sub>i</sub>) / <span class="hl">Σ</span><sub>j</sub> exp(z<sub>j</sub>)   <span class="dim">softmax</span>
+L = -log p(y=c|x)  <span class="dim">交叉熵，c 为真类</span></div>
+  <p>全局池化是这一步的关键：它把 H×W 的空间维压成 1，因此网络对目标平移不敏感，代价是可解释性下降。若把最后的池化换成逐像元预测，任务就变成语义分割，这也是两者网络结构最本质的差别。</p>
+<div class="tw"><table class=""><thead><tr><th>要素</th><th>做法</th><th>影响</th></tr></thead><tbody><tr><td>输入尺寸</td><td>与数据集原生尺寸对齐（NWPU 256、UCM 256、AID 600）</td><td>缩放会改变纹理尺度，精度明显下降</td></tr><tr><td>骨干</td><td>ResNet18/34、ViT-B、Swin-T</td><td>数据量小用 CNN，数据量大用 Transformer</td></tr><tr><td>训练比例</td><td>AID 常用 20%/50%，NWPU 常用 10%/20%</td><td>比例越低越考验泛化</td></tr><tr><td>增强</td><td>翻转、旋转 90°、颜色抖动</td><td>遥感视角无固定上方向，旋转增强有效</td></tr><tr><td>损失</td><td>交叉熵；类别不平衡时加 class weight</td><td>长尾类别易被大类吞掉</td></tr></tbody></table></div>
+  <div class="note"><span class="th">参考量级（论文口径，非本页实测）</span>AID 30 类 10000 张 600×600；NWPU-RESISC45 45 类 31500 张 256×256；UCM 21 类 2100 张 256×256；EuroSAT 10 类 27000 张 64×64。AID 上 20%/50% 训练比例的 OA 已报到 95% 上下，具体数值随骨干与增强策略浮动。</div>
+</div>
+
+<div class="card" id="s2-logic">
+  <h3>2.3 逻辑：一次切片把影像变成样本集</h3>
+<div class="pipe"><div class="chip"><b>① 切</b>整幅 → 固定尺寸图块</div><span class="arw">→</span><div class="chip"><b>② 承</b>父标签继承到图块</div><span class="arw">→</span><div class="chip"><b>③ 分</b>训练 / 验证按图块分离</div><span class="arw">→</span><div class="chip"><b>④ 训</b>骨干微调 + 换分类头</div><span class="arw">→</span><div class="chip"><b>⑤ 推</b>逐图块 softmax</div><span class="arw">→</span><div class="chip"><b>⑥ 聚</b>投票或占比向量</div></div>
+  <p class="lead">四个型变点决定结果对不对：切片尺寸、标签继承规则、划分单位、聚合方式。</p>
+  <ol>
+    <li><b>(H,W,C) → (h,w,C)</b>：几何型变。重叠 50% 可避免目标被切断；不重叠则边界图块只有半幅语义。</li>
+    <li><b>patch → logits(K)</b>：网络输出。K 必须与标签体系一致，改类别体系要重训最后一层。</li>
+    <li><b>logits → 标签</b>：argmax。若保留概率，可用于多图块软投票。</li>
+    <li><b>图块标签 → 整幅标签</b>：多数投票，或按面积加权；若要格网占比，则统计每个格网内各类图块数。</li>
+  </ol>
+  <div class="tip"><span class="th">小字 · 标签继承的隐含假设</span><ul>
+    <li>只有“图块内单一场景”时才成立。城市边缘的混合图块会同时含农田与建筑，硬继承会制造标签噪声。</li>
+    <li>处理办法：丢弃混合图块、改用软标签（各类面积占比），或按中心点所属场景继承。</li>
+    <li>划分必须按图块或按区域，不能按像元随机划分；同一图块的相邻切片进训练与验证会虚高精度。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s2-process">
+  <h3>2.4 过程：Python 与 GEE 两套实现</h3>
+  <p class="lead">Python 侧用迁移学习做端到端训练；GEE 侧没有“整幅影像标签”的对象，落地形态改为“格网占比 + 随机森林”，这是平台能力决定的，不是算法退化。</p>
+<div class="langtabs" data-tabs><div class="tabbar"><button class="on" data-pane="py">Python · 本地栈</button><button data-pane="gee">GEE · 云端栈</button></div><div class="pane on" data-pane="py"><div class="codebox"><div class="code-h"><span class="lang">Python</span><span class="ev v2">V2</span><span style="color:#8aa8a5">依赖 torch/torchvision；结构完整，未在本机跑</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> torch, torch.nn <span class="k">as</span> nn
+<span class="k">from</span> torchvision <span class="k">import</span> datasets, transforms, models
+<span class="k">from</span> torch.utils.data <span class="k">import</span> DataLoader
+
+tf = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.RandomHorizontalFlip(),
+    transforms.RandomRotation(90),
+    transforms.ToTensor(),
+    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+])
+train_ds = datasets.ImageFolder(<span class="s">"scene/train"</span>, tf)      <span class="c"># 目录名即类名</span>
+val_ds = datasets.ImageFolder(<span class="s">"scene/val"</span>, tf)
+train_dl = DataLoader(train_ds, batch_size=32, shuffle=<span class="k">True</span>, num_workers=4)
+val_dl = DataLoader(val_ds, batch_size=32)
+
+model = models.resnet18(weights=<span class="s">"IMAGENET1K_V1"</span>)
+model.fc = nn.Linear(model.fc.in_features, <span class="k">len</span>(train_ds.classes))
+opt = torch.optim.AdamW(model.parameters(), lr=3e-4)
+loss_fn = nn.CrossEntropyLoss()
+
+<span class="k">for</span> epoch <span class="k">in</span> <span class="k">range</span>(5):
+    model.train()
+    <span class="k">for</span> x, y <span class="k">in</span> train_dl:
+        opt.zero_grad()
+        loss = loss_fn(model(x), y)
+        loss.backward(); opt.step()
+    model.eval(); correct = total = 0
+    <span class="k">with</span> torch.no_grad():
+        <span class="k">for</span> x, y <span class="k">in</span> val_dl:
+            pred = model(x).argmax(1)
+            correct += (pred == y).sum().item(); total += y.numel()
+    <span class="k">print</span>(f<span class="s">"epoch {epoch} val_acc={correct/total:.4f}"</span>)</code></pre></div></div><div class="pane" data-pane="gee"><div class="codebox"><div class="code-h"><span class="lang">GEE</span><span class="ev v3">V3</span><span style="color:#8aa8a5">按 GEE 官方签名核对；需替换 project 与资产路径</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> ee
+
+ee.Initialize(project=<span class="s">"your-gcp-project"</span>)
+roi = ee.Geometry.Rectangle([113.0, 23.0, 114.5, 24.5])
+
+# 1) 年度众数标签：Dynamic World 的 9 类概率取 argmax 后做众数合成
+dw = (ee.ImageCollection(<span class="s">"GOOGLE/DYNAMICWORLD/V1"</span>)
+      .filterDate(<span class="s">"2021-01-01"</span>, <span class="s">"2022-01-01"</span>)
+      .filterBounds(roi).select(<span class="s">"label"</span>).mode())
+
+# 2) 每个格网统计各类像元占比，作为场景特征
+classes = list(range(8))          # 0水 1树 2草 3淹没 4作物 5灌 6建筑 7裸地
+onehot = ee.Image.cat([dw.eq(c).rename(f<span class="s">"c{c}"</span>) <span class="k">for</span> c <span class="k">in</span> classes])
+grid = ee.FeatureCollection(<span class="s">"projects/your-project/assets/scene_grid_1km"</span>)
+stats = onehot.reduceRegions(collection=grid, reducer=ee.Reducer.mean(), scale=10)
+
+# 3) 格网带 scene 标签，按随机列划分训练与验证
+train = stats.filter(ee.Filter.neq(<span class="s">"scene"</span>, <span class="k">None</span>)).randomColumn(<span class="s">"r"</span>, 42)
+rf = (ee.Classifier.smileRandomForest(80)
+      .train(features=train.filter(ee.Filter.lt(<span class="s">"r"</span>, 0.7)),
+             classProperty=<span class="s">"scene"</span>,
+             inputProperties=[f<span class="s">"c{c}"</span> <span class="k">for</span> c <span class="k">in</span> classes]))
+test = train.filter(ee.Filter.gte(<span class="s">"r"</span>, 0.7)).classify(rf)
+cm = test.errorMatrix(<span class="s">"scene"</span>, <span class="s">"classification"</span>)
+<span class="k">print</span>(<span class="s">"OA"</span>, cm.accuracy().getInfo(), <span class="s">"Kappa"</span>, cm.kappa().getInfo())</code></pre></div></div></div>
+  <div class="tw"><table class="tb-params"><thead><tr><th>参数</th><th>建议值</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>图块尺寸</td><td>与数据集原生尺寸一致（256 / 600）</td><td>缩放会改变纹理尺度，等于换了数据分布</td></tr>
+    <tr><td>重叠 stride</td><td>尺寸的 50%</td><td>防止目标被图块边界切断，代价是推理量翻倍</td></tr>
+    <tr><td>batch</td><td>32</td><td>显存不足时降到 8，同时按比例降学习率</td></tr>
+    <tr><td>lr</td><td>3e-4（AdamW）</td><td>微调不宜过大，否则预训练特征被冲掉</td></tr>
+    <tr><td>训练比例</td><td>20% / 50%（AID 口径）</td><td>低于 10% 时 CNN 明显过拟合</td></tr>
+    <tr><td>格网尺寸</td><td>1 km</td><td>太小样本不足，太大类别混合严重</td></tr>
+    <tr><td>randomColumn</td><td>0.7 划分</td><td>按格网或区域划分，不能按像元划分</td></tr>
+  </tbody></table></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li>图块尺寸与数据集原生尺寸对齐，是场景分类最容易被忽略的一步：256 训练、600 推理会产生明显的尺度错配。</li><li>投票聚合比单图块更稳，尤其是大幅影像；但投票会掩盖局部混合场景，需要保留概率图供人工复核。</li><li>GEE 侧用类别占比当特征，本质是把“场景”降级为“结构统计”，适合区域产品，不适合逐瓦片检索。</li><li>混淆矩阵要按类看，不要只看 OA：大类占比高会掩盖小类全错。</li></ul></div><div class="note good"><span class="th">验收动作</span>切分完成后，先随机抽 30 张验证图肉眼核对标签继承是否正确，再看 OA。若 OA 高但抽查错，问题在标注而非模型。</div>
+</div>
+</section><section id="s3" class=""><div class="sec-h"><div class="sec-num">03</div><div><h2>像素级分类 · 监督分类</h2><p class="sub">最基础的底图解译：每个像元独立投票</p></div></div>
+<div class="card" id="s3-scene">
+  <h3>3.1 场景：类别体系稳定、需要一张完整底图</h3>
+  <p class="lead">像素级分类给每个像元一个类别，输出单波段类别图。它是土地利用/覆盖制图的主力，也是后面语义分割、变化检测的对照基线。</p>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>适用</h5><p>大范围 LULC 制图、林地草地水体建筑区分、多年期类别对比；样本以点或面给出，类别体系固定。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>不适用</h5><p>需要精细边界、单体计数、亚像元比例的场景；高分辨率影像上逐像元分类会出现严重椒盐噪声。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>输入与输出</h5><p>输入是多波段立方体加样本；输出是与输入同尺寸的单波段整型图，0 通常留给未分类或背景。</p></div>
+  </div>
+<div class="tw"><table class=""><thead><tr><th>环节</th><th>要准备什么</th><th>常见问题</th></tr></thead><tbody><tr><td>影像</td><td>统一投影、统一分辨率的多波段栈</td><td>波段顺序不一致，训练与推理错位</td></tr><tr><td>特征</td><td>原始波段 + NDVI/NDWI/NDBI + 纹理</td><td>只给原始波段，建筑与裸地难分</td></tr><tr><td>样本</td><td>每类均匀分布的点或面，带 class 字段</td><td>样本集中在道路可达区，空间偏置</td></tr><tr><td>验证</td><td>与训练空间分离的独立样本</td><td>同一像元既训练又验证，精度虚高</td></tr></tbody></table></div>
+  <div class="tip"><span class="th">小字 · 随机森林为什么仍是首选基线</span><ul>
+    <li>对特征尺度不敏感、不需要归一化，几百个样本就能出可用结果，调参代价低。</li>
+    <li>能给出特征重要性，便于判断是指数有用还是纹理有用。</li>
+    <li>它的上限低于深度网络，但在样本稀少的县域制图里，稳定性通常更好。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s3-principle">
+  <h3>3.2 原理：bagging 加随机特征子集</h3>
+  <p>随机森林由 T 棵决策树组成。每棵树在有放回抽样得到的样本子集上训练，每次分裂只在随机抽取的 m 个特征里选最优；预测时 T 棵树投票。单棵树方差大，但树间相关性被样本与特征的双重随机削弱，集成后方差显著下降。</p>
+  <div class="formula"><span class="dim">// 分裂准则：基尼不纯度</span>
+Gini(t) = 1 − <span class="hl">Σ</span><sub>k</sub> p<sub>k</sub><sup>2</sup>
+ΔGini = Gini(t) − (n<sub>L</sub>/n)·Gini(t<sub>L</sub>) − (n<sub>R</sub>/n)·Gini(t<sub>R</sub>)
+ŷ = <span class="hl">mode</span>{ h<sub>1</sub>(x), h<sub>2</sub>(x), …, h<sub>T</sub>(x) }</div>
+  <p>GEE 的 <code>smileRandomForest</code> 主要参数是树数、每次分裂的候选特征数（默认取特征数的平方根）、叶节点最小样本数与袋外比例。树数从 50 增到 200 通常还能涨一点，再往上收益递减。</p>
+<div class="tw"><table class=""><thead><tr><th>方法</th><th>机制</th><th>适用</th><th>短板</th></tr></thead><tbody><tr><td>随机森林</td><td>bagging + 随机特征子集 + 投票</td><td>样本中等、特征多维、类别不平衡</td><td>外推能力弱，边界仍偏碎</td></tr><tr><td>SVM</td><td>最大间隔 + 核映射</td><td>小样本、高维特征</td><td>参数敏感，大区域计算慢</td></tr><tr><td>CART 单树</td><td>单棵递归分裂</td><td>需要可解释规则</td><td>方差大，换样本结果跳变</td></tr><tr><td>U-Net 等</td><td>端到端逐像元预测</td><td>样本充足、需要边界</td><td>需 GPU，标注成本高</td></tr></tbody></table></div>
+</div>
+
+<div class="card" id="s3-logic">
+  <h3>3.3 逻辑：特征表才是真正的输入</h3>
+<div class="pipe"><div class="chip"><b>① 叠</b>波段 + 指数 → 特征立方体</div><span class="arw">→</span><div class="chip"><b>② 采</b>样本点取值 → 特征表</div><span class="arw">→</span><div class="chip"><b>③ 分</b>训练 / 验证按空间分离</div><span class="arw">→</span><div class="chip"><b>④ 训</b>RF 拟合特征表</div><span class="arw">→</span><div class="chip"><b>⑤ 推</b>整幅逐像元预测</div><span class="arw">→</span><div class="chip"><b>⑥ 滤</b>众数滤波 + 最小图斑</div></div>
+  <ol>
+    <li><b>(B,H,W) → (N,B)</b>：把立方体拉平成特征表，行是像元，列是波段与指数。样本点在这个表里按坐标取行。</li>
+    <li><b>样本点 → (N,B)+y</b>：样本的几何在这里退化为行列号，之后不再需要坐标，除非要做空间划分。</li>
+    <li><b>模型 → (H,W) uint8</b>：预测结果重塑回栅格，必须继承原投影与仿射变换，否则会错位。</li>
+    <li><b>(H,W) → 图斑</b>：众数滤波或最小图斑过滤，把碎斑合并；这一步改的是产品形态，不改模型精度。</li>
+  </ol>
+  <div class="note danger"><span class="th">最常见的精度虚高</span>同一批样本随机拆成训练与验证，模型等于背答案。正确做法是按空间块或按行政区划分，保证验证样本与训练样本不落在同一图斑内。</div>
+</div>
+
+<div class="card" id="s3-process">
+  <h3>3.4 过程：rasterio + sklearn / GEE</h3>
+<div class="langtabs" data-tabs><div class="tabbar"><button class="on" data-pane="py">Python · 本地栈</button><button data-pane="gee">GEE · 云端栈</button></div><div class="pane on" data-pane="py"><div class="codebox"><div class="code-h"><span class="lang">Python</span><span class="ev v2">V2</span><span style="color:#8aa8a5">依赖 rasterio/sklearn/scipy；按实际波段顺序改特征</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> numpy <span class="k">as</span> np, rasterio <span class="k">as</span> rio
+<span class="k">from</span> sklearn.ensemble <span class="k">import</span> RandomForestClassifier
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> train_test_split
+<span class="k">from</span> sklearn.metrics <span class="k">import</span> confusion_matrix, cohen_kappa_score
+<span class="k">from</span> scipy.ndimage <span class="k">import</span> median_filter
+
+<span class="k">with</span> rio.<span class="k">open</span>(<span class="s">"stack.tif"</span>) <span class="k">as</span> src:
+    cube = src.read().astype(<span class="s">"float32"</span>)          <span class="c"># (B, H, W)</span>
+    prof = src.profile.copy()
+
+<span class="k">with</span> rio.<span class="k">open</span>(<span class="s">"label.tif"</span>) <span class="k">as</span> src:
+    labels = src.read(1)                          <span class="c"># 0 = 未标注</span>
+B, H, W = cube.shape
+X = cube.reshape(B, -1).T
+y = labels.reshape(-1)
+ok = (y &gt; 0) &amp; np.all(np.isfinite(X), axis=1)
+X, y = X[ok], y[ok]
+
+Xtr, Xte, ytr, yte = train_test_split(
+    X, y, test_size=0.3, stratify=y, random_state=0)
+rf = RandomForestClassifier(n_estimators=300, max_features=<span class="s">"sqrt"</span>,
+                            min_samples_leaf=2, class_weight=<span class="s">"balanced"</span>, n_jobs=-1)
+rf.fit(Xtr, ytr)
+<span class="k">print</span>(<span class="s">"OA"</span>, (rf.predict(Xte) == yte).mean())
+<span class="k">print</span>(<span class="s">"Kappa"</span>, cohen_kappa_score(yte, rf.predict(Xte)))
+<span class="k">print</span>(confusion_matrix(yte, rf.predict(Xte)))
+
+pred = rf.predict(np.nan_to_num(cube.reshape(B, -1).T)).reshape(H, W)
+pred = median_filter(pred, size=3)               <span class="c"># 3×3 众数，压椒盐噪声</span>
+prof.update(count=1, dtype=<span class="s">"uint8"</span>, nodata=0)
+<span class="k">with</span> rio.<span class="k">open</span>(<span class="s">"lulc_rf.tif"</span>, <span class="s">"w"</span>, **prof) <span class="k">as</span> dst:
+    dst.write(pred.astype(<span class="s">"uint8"</span>), 1)</code></pre></div></div><div class="pane" data-pane="gee"><div class="codebox"><div class="code-h"><span class="lang">GEE</span><span class="ev v3">V3</span><span style="color:#8aa8a5">按官方分类指南签名核对；需替换 project、资产与 ROI</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> ee
+
+<span class="k">def</span> mask_s2(img):
+    qa = img.select(<span class="s">"QA60"</span>)
+    clear = qa.bitwiseAnd(1 &lt;&lt; 10).eq(0).And(qa.bitwiseAnd(1 &lt;&lt; 11).eq(0))
+    <span class="k">return</span> img.updateMask(clear).divide(10000)
+
+<span class="k">def</span> add_idx(img):
+    ndvi = img.normalizedDifference([<span class="s">"B8"</span>, <span class="s">"B4"</span>]).rename(<span class="s">"NDVI"</span>)
+    ndwi = img.normalizedDifference([<span class="s">"B3"</span>, <span class="s">"B8"</span>]).rename(<span class="s">"NDWI"</span>)
+    ndbi = img.normalizedDifference([<span class="s">"B11"</span>, <span class="s">"B8"</span>]).rename(<span class="s">"NDBI"</span>)
+    <span class="k">return</span> img.addBands([ndvi, ndwi, ndbi])
+
+s2 = (ee.ImageCollection(<span class="s">"COPERNICUS/S2_SR_HARMONIZED"</span>)
+      .filterBounds(roi).filterDate(<span class="s">"2022-01-01"</span>, <span class="s">"2022-12-31"</span>)
+      .filter(ee.Filter.lt(<span class="s">"CLOUDY_PIXEL_PERCENTAGE"</span>, 30))
+      .map(mask_s2).median())
+
+feat = add_idx(s2).select([<span class="s">"B2"</span>, <span class="s">"B3"</span>, <span class="s">"B4"</span>, <span class="s">"B8"</span>, <span class="s">"B11"</span>, <span class="s">"B12"</span>,
+                           <span class="s">"NDVI"</span>, <span class="s">"NDWI"</span>, <span class="s">"NDBI"</span>])
+samples = ee.FeatureCollection(<span class="s">"projects/your-project/assets/train_points"</span>)
+train = feat.sampleRegions(collection=samples, properties=[<span class="s">"class"</span>],
+                           scale=10, tileScale=4).randomColumn(<span class="s">"r"</span>, 42)
+
+rf = (ee.Classifier.smileRandomForest(120, minLeafPopulation=2, seed=42)
+      .train(features=train.filter(ee.Filter.lt(<span class="s">"r"</span>, 0.7)),
+             classProperty=<span class="s">"class"</span>,
+             inputProperties=feat.bandNames()))
+cm = (train.filter(ee.Filter.gte(<span class="s">"r"</span>, 0.7)).classify(rf)
+      .errorMatrix(<span class="s">"class"</span>, <span class="s">"classification"</span>))
+<span class="k">print</span>(cm.accuracy().getInfo(), cm.kappa().getInfo())
+
+classified = feat.classify(rf).focalMode(3)      # 3×3 众数后处理
+task = ee.batch.Export.image.toDrive(
+    image=classified, description=<span class="s">"lulc_rf_2022"</span>, region=roi,
+    scale=10, crs=<span class="s">"EPSG:32649"</span>, maxPixels=1e13)
+task.start()</code></pre></div></div></div>
+  <div class="tw"><table class="tb-params"><thead><tr><th>参数</th><th>建议值</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>n_estimators / numberOfTrees</td><td>100–300</td><td>树数越多越稳，超过 300 收益递减且内存上升</td></tr>
+    <tr><td>max_features</td><td>sqrt(B)</td><td>每次分裂只看部分特征，降低树间相关性</td></tr>
+    <tr><td>min_samples_leaf / minLeafPopulation</td><td>1–5</td><td>调大可抑制碎斑，过大则小类被吞</td></tr>
+    <tr><td>class_weight</td><td>balanced</td><td>类别面积悬殊时必开，否则小类全错</td></tr>
+    <tr><td>sampleRegions scale</td><td>与影像分辨率一致（10 m）</td><td>采样尺度大于分辨率会混入邻像元</td></tr>
+    <tr><td>tileScale</td><td>4</td><td>大区域采样易超限，提高分块并行度</td></tr>
+    <tr><td>focalMode radius</td><td>3 像素</td><td>压椒盐；半径过大抹掉窄条地物</td></tr>
+    <tr><td>Export crs</td><td>与 ROI 匹配的 UTM 带</td><td>默认 EPSG:4326 会在投影变换时重采样</td></tr>
+  </tbody></table></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li>波段顺序是 Python 侧第一大坑：训练用 B2/B3/B4，推理按 B4/B3/B2 读，精度会断崖式下降且不报错。</li><li>sampleRegions 的 scale 决定采样窗口，不是输出分辨率；设成 30 m 而影像是 10 m，样本会混入邻域。</li><li>GEE 的 randomColumn 划分仍是像元级随机，严格的空间分离要按样本面或格网先划块。</li><li>后处理只改产品形态，不能把 OA 从 0.7 拉到 0.9；精度问题要回样本与特征找。</li></ul></div><div class="note good"><span class="th">验收动作</span>先单独打印每类样本数；少于 30 个的类不要进最终模型，或合并为大类后再制图。</div>
+</div>
+</section><section id="s4" class=""><div class="sec-h"><div class="sec-num">04</div><div><h2>语义分割</h2><p class="sub">编码器压语义、解码器还边界，同类不分开</p></div></div>
+<div class="card" id="s4-scene">
+  <h3>4.1 场景：要边界，不要个体</h3>
+  <p class="lead">语义分割输出同尺寸类别掩膜，关心“这一类地物在哪里、边界到哪”，不区分同类个体。建筑轮廓、道路网络、水体边界、农田地块都属这一类。</p>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>适用</h5><p>高分辨率影像的建筑物提取、道路与水体边界、耕地地块；下游要做面积统计或矢量化。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>不适用</h5><p>需要按栋计数、按棵统计时，语义分割会把相邻目标粘成一片，必须换实例分割。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>输出对象</h5><p>与输入同尺寸的 H×W 类别图或概率图；概率图可再阈值化、做 CRF 或形态学清理。</p></div>
+  </div>
+<div class="tw"><table class=""><thead><tr><th>数据集</th><th>规模</th><th>地物</th><th>分辨率</th></tr></thead><tbody><tr><td>LoveDA</td><td>5987 张 1024×1024</td><td>城乡七类</td><td>0.3 m</td></tr><tr><td>DeepGlobe Road</td><td>6226 张 1024×1024</td><td>道路</td><td>0.5 m</td></tr><tr><td>iSAID</td><td>6559 张，边长 800–4000</td><td>多类实例标注，可转语义</td><td>0.5–4.7 m</td></tr><tr><td>ISPRS Potsdam</td><td>38 张 6000×6000</td><td>六类（含不透水面）</td><td>0.05 m</td></tr></tbody></table></div>
+  <div class="tip"><span class="th">小字 · 语义分割与像素级分类的真正差别</span><ul>
+    <li>像素级分类只看单像元特征；语义分割看感受野内的上下文，因此能把“屋顶上的水箱”判成建筑而不是裸地。</li>
+    <li>代价是分辨率损失：多次下采样后，小目标与窄道路容易被抹掉，必须靠跳跃连接把浅层细节接回来。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s4-principle">
+  <h3>4.2 原理：编码器-解码器与跳跃连接</h3>
+  <p>编码器由卷积与下采样组成，逐层扩大感受野、压缩空间；解码器逐层上采样，把语义还原到原分辨率。跳跃连接把编码器的浅层特征拼到解码器同尺度层，补回边缘细节。没有跳跃连接，U-Net 的边界会明显发糊。</p>
+  <div class="formula"><span class="dim">// 二类分割常用组合损失</span>
+L = BCE(y, ŷ) + Dice(y, ŷ)
+Dice = 2|y ∩ ŷ| / (|y| + |ŷ|)        <span class="dim">对类别不平衡更稳</span>
+IoU = |y ∩ ŷ| / |y ∪ ŷ|              <span class="dim">评价指标，与 Dice 单调相关</span></div>
+  <p>BCE 逐像元独立，收敛快但对小目标不敏感；Dice 直接优化重叠度，能拉住小类。二者相加是遥感二类分割的常用起点。多类任务把 BCE 换成交叉熵，Dice 改成宏平均。</p>
+<div class="tw"><table class=""><thead><tr><th>结构</th><th>关键点</th><th>代价</th></tr></thead><tbody><tr><td>U-Net</td><td>对称编解码 + 跳跃连接</td><td>显存占用高，512 图块需 8 GB 以上</td></tr><tr><td>DeepLabv3+</td><td>空洞卷积 + 多尺度 ASPP</td><td>大感受野，窄目标易断</td></tr><tr><td>SegFormer</td><td>Transformer 编码 + 轻量解码</td><td>数据量要求高，小样本易过拟合</td></tr><tr><td>Mask2Former（语义模式）</td><td>掩码注意力统一三类分割</td><td>训练成本最高，推理较慢</td></tr></tbody></table></div>
+</div>
+
+<div class="card" id="s4-logic">
+  <h3>4.3 逻辑：切片、掩膜、拼接三件事</h3>
+<div class="pipe"><div class="chip"><b>① 切</b>大图 → 512 图块</div><span class="arw">→</span><div class="chip"><b>② 配</b>影像与掩膜同窗口裁剪</div><span class="arw">→</span><div class="chip"><b>③ 训</b>编码-解码 + Dice/BCE</div><span class="arw">→</span><div class="chip"><b>④ 推</b>滑窗逐块预测</div><span class="arw">→</span><div class="chip"><b>⑤ 拼</b>重叠区加权平均</div><span class="arw">→</span><div class="chip"><b>⑥ 矢</b>阈值 + 简化 + 面积过滤</div></div>
+  <ol>
+    <li><b>(H,W,3) → (N,3,512,512)</b>：图块化，掩膜必须用同一窗口，否则错位一个像元就毁训练。</li>
+    <li><b>logits(2,H,W) → 概率</b>：softmax 或 sigmoid；阈值 0.5 只是起点，按目标查全/查准需求调整。</li>
+    <li><b>多图块 → 整幅</b>：重叠区按出现次数加权平均，边缘图块权重减半，可显著减轻接缝。</li>
+    <li><b>掩膜 → 矢量</b>：栅格转面后简化容差取 0.5–1 像素，面积过滤去掉碎斑。</li>
+  </ol>
+  <div class="tip"><span class="th">小字 · 接缝从哪里来</span><ul>
+    <li>卷积在图像边界缺上下文，边缘图块的预测天然偏弱；不做重叠就会留下网格状条纹。</li>
+    <li>拼接用平均而不是取最大，能压住单块误检；若目标极细，取最大反而保召回。</li>
+    <li>训练图块与推理图块的尺寸必须一致，尺寸变化会改变感受野与归一化统计。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s4-process">
+  <h3>4.4 过程：PyTorch 训练 / GEE 托管推理</h3>
+<div class="langtabs" data-tabs><div class="tabbar"><button class="on" data-pane="py">Python · 本地栈</button><button data-pane="gee">GEE · 云端栈</button></div><div class="pane on" data-pane="py"><div class="codebox"><div class="code-h"><span class="lang">Python</span><span class="ev v2">V2</span><span style="color:#8aa8a5">依赖 torch + segmentation-models-pytorch</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> torch, torch.nn <span class="k">as</span> nn
+<span class="k">import</span> segmentation_models_pytorch <span class="k">as</span> smp
+
+model = smp.Unet(encoder_name=<span class="s">"resnet34"</span>, encoder_weights=<span class="s">"imagenet"</span>,
+                 in_channels=3, classes=2)
+loss_fn = smp.losses.DiceLoss(mode=<span class="s">"multiclass"</span>) + nn.CrossEntropyLoss()
+opt = torch.optim.AdamW(model.parameters(), lr=1e-4)
+
+<span class="k">for</span> epoch <span class="k">in</span> <span class="k">range</span>(40):
+    model.train()
+    <span class="k">for</span> img, mask <span class="k">in</span> train_dl:            <span class="c"># img: B×3×512×512  mask: B×512×512</span>
+        opt.zero_grad()
+        loss = loss_fn(model(img), mask.long())
+        loss.backward(); opt.step()
+
+<span class="k">def</span> sliding_infer(model, big, win=512, stride=256):
+    <span class="c"># 重叠区按出现次数加权平均，减轻拼接接缝</span>
+    model.eval(); C, H, W = big.shape
+    acc = torch.zeros((2, H, W), device=big.device)
+    cnt = torch.zeros((1, H, W), device=big.device)
+    <span class="k">with</span> torch.no_grad():
+        <span class="k">for</span> y <span class="k">in</span> <span class="k">range</span>(0, H - win + 1, stride):
+            <span class="k">for</span> x <span class="k">in</span> <span class="k">range</span>(0, W - win + 1, stride):
+                out = model(big[:, y:y+win, x:x+win][<span class="k">None</span>]).softmax(1)[0]
+                acc[:, y:y+win, x:x+win] += out
+                cnt[:, y:y+win, x:x+win] += 1
+    <span class="k">return</span> (acc / cnt.clamp(min=1)).argmax(0)</code></pre></div></div><div class="pane" data-pane="gee"><div class="codebox"><div class="code-h"><span class="lang">GEE</span><span class="ev v3">V3</span><span style="color:#8aa8a5">端点与波段名按部署签名填；无 GCP 部署时退化为像素级 RF + focalMode</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> ee
+
+# 前提：U-Net 已导出 SavedModel 并部署到 Vertex AI 端点，
+# 且模型末尾带 sigmoid，输出单波段概率。
+proj = ee.Projection(<span class="s">"EPSG:32649"</span>).atScale(0.5)
+model = ee.Model.fromVertexAi(
+    endpoint=<span class="s">"projects/your-project/locations/us-central1/endpoints/1234567890"</span>,
+    proj=proj, fixInputProj=<span class="k">True</span>,
+    inputBands={<span class="s">"B2"</span>: 0, <span class="s">"B3"</span>: 1, <span class="s">"B4"</span>: 2},
+    outputBands={<span class="s">"prob"</span>: {<span class="s">"type"</span>: <span class="s">"PixelType"</span>, <span class="s">"precision"</span>: <span class="s">"float"</span>,
+                          <span class="s">"dimensions"</span>: 0}},
+)
+prob = model.predictImage(img.select([<span class="s">"B2"</span>, <span class="s">"B3"</span>, <span class="s">"B4"</span>]).toFloat())
+mask = prob.gt(0.5).rename(<span class="s">"building"</span>)
+
+ee.batch.Export.image.toDrive(
+    image=mask.uint8(), description=<span class="s">"building_mask"</span>, region=roi,
+    scale=0.5, crs=<span class="s">"EPSG:32649"</span>, maxPixels=1e13).start()</code></pre></div></div></div>
+  <div class="tw"><table class="tb-params"><thead><tr><th>参数</th><th>建议值</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>图块尺寸</td><td>512</td><td>兼顾感受野与显存；太小丢上下文，太大 batch 掉到 1</td></tr>
+    <tr><td>推理 stride</td><td>256（50% 重叠）</td><td>接缝随重叠减小，代价是推理耗时翻倍</td></tr>
+    <tr><td>batch</td><td>8</td><td>512 图块下 8 GB 显存的上限附近</td></tr>
+    <tr><td>lr</td><td>1e-4</td><td>预训练编码器用小学习率，解码器可设 10 倍</td></tr>
+    <tr><td>损失</td><td>Dice + BCE</td><td>单用 BCE 时小目标召回低</td></tr>
+    <tr><td>阈值</td><td>0.5 起调</td><td>查准优先上调，查全优先下调</td></tr>
+    <tr><td>fixInputProj</td><td>True</td><td>卷积模型要求固定尺度，否则输出随缩放漂移</td></tr>
+  </tbody></table></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li>掩膜与影像必须同窗口、同尺寸、同投影。任何一次独立重采样都会引入半像元偏移，边界 IoU 直接掉几个点。</li><li>GEE 自身不训练 CNN，只做推理转发；训练仍在本地或 Colab，这是平台边界，不是代码问题。</li><li>Vertex AI 推理按图块计费，先在小 ROI 试跑，确认波段顺序与输出维度再放大。</li><li>输出掩膜转矢量后，面积小于 10 平方米的图斑通常应删除，否则产品碎得无法用。</li></ul></div><div class="note good"><span class="th">验收动作</span>先在一幅 2000×2000 的子区跑通“切片-推理-拼接-矢量化”，核对接缝处无明显条纹，再上整景。</div>
+</div>
+</section><section id="s5" class=""><div class="sec-h"><div class="sec-num">05</div><div><h2>目标识别 · 旋转框</h2><p class="sub">密集小目标 + 任意朝向，水平框会带进大量背景</p></div></div>
+<div class="card" id="s5-scene">
+  <h3>5.1 场景：定位 + 分类 + 角度</h3>
+  <p class="lead">目标识别回答“哪里有什么”，输出外接框、类别与置信度。遥感俯视视角下目标朝向任意，旋转框（OBB）是主流，水平框只适合近似正方形或极稀疏的场景。</p>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>适用</h5><p>飞机、舰船、车辆、储油罐、光伏板检测；港口与机场的密集目标统计；违章建筑初筛。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>不适用</h5><p>需要精确轮廓与面积时用实例分割；目标小于 10 像素时先切片放大，否则检测器学不到形状。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>输出对象</h5><p>N 个旋转框，每个含中心 x、y、宽、高、角度与类别；角度定义必须与训练标注一致。</p></div>
+  </div>
+<div class="tw"><table class=""><thead><tr><th>标注格式</th><th>表示</th><th>优点</th><th>风险</th></tr></thead><tbody><tr><td>水平框</td><td>x1,y1,x2,y2</td><td>生态最成熟，转换简单</td><td>长条形目标背景占比高，密集时互相压制</td></tr><tr><td>旋转框五参数</td><td>cx,cy,w,h,θ</td><td>紧凑，回归维度低</td><td>角度周期性，边界处跳变</td></tr><tr><td>八点表示</td><td>x1,y1,…,x4,y4</td><td>与 DOTA 标注一致</td><td>需转回五参数才能算旋转 IoU</td></tr><tr><td>四边形 mask</td><td>任意四边形</td><td>贴合透视形变</td><td>训练与后处理复杂</td></tr></tbody></table></div>
+  <div class="tip"><span class="th">小字 · 为什么港口场景必须用旋转框</span><ul>
+    <li>一艘船长宽比常在 6:1 以上，水平框会框进大量水面，正样本区域被背景稀释。</li>
+    <li>密集停靠时水平框大面积重叠，NMS 会把相邻船互相压掉，召回直接掉。</li>
+    <li>角度信息本身是业务需求：靠泊方向、跑道朝向、车流方向都要用。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s5-principle">
+  <h3>5.2 原理：多一个角度，多三处麻烦</h3>
+  <p>旋转框在水平框基础上加一个角度 θ。网络回归 (cx, cy, w, h, θ)，损失用旋转 IoU 或其可微近似（如 probiou）。角度带来三个特有问题：周期性（0° 与 180° 可能等价）、边界跳变（89° 到 −89° 数值突变）、定义不一致（le90 与 le135 相差 90°）。</p>
+  <div class="formula"><span class="dim">// 旋转框 IoU 与角度归一化</span>
+IoU<sub>rot</sub> = Area(B<sub>1</sub> ∩ B<sub>2</sub>) / Area(B<sub>1</sub> ∪ B<sub>2</sub>)
+θ ← ((θ + π/2) mod π) − π/2      <span class="dim">归一到 [−90°, 90°)（le90 口径）</span>
+NMS: 按置信度降序，IoU<sub>rot</sub> &gt; τ 则抑制     <span class="dim">τ 常取 0.3–0.5</span></div>
+  <p>DOTA 数据集用八点标注，训练前要转成框架要求的格式；YOLO-OBB 用四角归一化，内部再转成 (cx,cy,w,h,θ)。转换函数写错方向（顺/逆时针）不会报错，但 mAP 会异常低，这是排查顺序里必须优先确认的一项。</p>
+</div>
+
+<div class="card" id="s5-logic">
+  <h3>5.3 逻辑：大图必须先切，再还原</h3>
+<div class="pipe"><div class="chip"><b>① 切</b>大图 → 1024 图块，重叠 200</div><span class="arw">→</span><div class="chip"><b>② 标</b>DOTA 八点 → 框架格式</div><span class="arw">→</span><div class="chip"><b>③ 训</b>OBB 检测头 + 旋转损失</div><span class="arw">→</span><div class="chip"><b>④ 推</b>逐图块预测</div><span class="arw">→</span><div class="chip"><b>⑤ 还</b>加偏移还原全图坐标</div><span class="arw">→</span><div class="chip"><b>⑥ 并</b>旋转 NMS + mAP</div></div>
+  <ol>
+    <li><b>(H,W,3) → (N,1024,1024,3)</b>：切片，重叠区保证跨块目标至少完整出现一次。</li>
+    <li><b>八点 → (cx,cy,w,h,θ)</b>：几何型变，角度基准与长宽定义必须固定，训练与推理共用一套。</li>
+    <li><b>图块坐标 → 全图坐标</b>：加切片偏移 (x0, y0)，角度不变；漏加偏移会让所有框堆在左上角。</li>
+    <li><b>多块框 → 最终框</b>：旋转 NMS 合并重复检测，IoU 阈值低于水平框常用值，因为旋转框重叠更敏感。</li>
+  </ol>
+  <div class="tip"><span class="th">小字 · 切片推理的坐标账</span><ul>
+    <li>每块预测的框是块内坐标，必须加上该块在原图的左上角偏移；缩放过的图块还要除以缩放比。</li>
+    <li>跨块目标会在两块各出一个框，靠旋转 NMS 合并；重叠区太小则合并失败，出现双检。</li>
+    <li>mAP 按类计算后再平均，小类样本少会让 mAP 波动很大，报告时要给出每类 AP。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s5-process">
+  <h3>5.4 过程：YOLO-OBB 训练 / GEE 候选筛选</h3>
+  <p class="lead">GEE 没有端到端检测算子。可行路径是用指数与连通域先把“疑似目标斑块”筛出来，导出小图或坐标，再交给本地 GPU 检测器；把 GEE 当预筛器，不当检测器。</p>
+<div class="langtabs" data-tabs><div class="tabbar"><button class="on" data-pane="py">Python · 本地栈</button><button data-pane="gee">GEE · 云端栈</button></div><div class="pane on" data-pane="py"><div class="codebox"><div class="code-h"><span class="lang">Python</span><span class="ev v2">V2</span><span style="color:#8aa8a5">依赖 ultralytics；模型名按发行版核对</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">from</span> ultralytics <span class="k">import</span> YOLO
+<span class="k">from</span> ultralytics.data.converter <span class="k">import</span> convert_dota_to_yolo_obb
+
+<span class="c"># 1) DOTA 八点标注转 YOLO OBB 四角归一化</span>
+convert_dota_to_yolo_obb(<span class="s">"data/DOTA"</span>)
+
+<span class="c"># 2) DOTAv1 预训练权重起训；模型名随版本变化，按当前发行版替换</span>
+model = YOLO(<span class="s">"yolo26n-obb.pt"</span>)
+model.train(data=<span class="s">"data/dota8.yaml"</span>, epochs=100, imgsz=1024, batch=4)
+
+<span class="c"># 3) 推理：大图内部自动切片，conf 与 iou 按密集程度调</span>
+best = YOLO(<span class="s">"runs/obb/train/weights/best.pt"</span>)
+res = best.predict(<span class="s">"big_scene.tif"</span>, imgsz=1024, conf=0.25, iou=0.3)
+<span class="k">for</span> r <span class="k">in</span> res:
+    <span class="k">print</span>(r.obb.cls.tolist())        <span class="c"># 类别</span>
+    <span class="k">print</span>(r.obb.xywhr.shape)         <span class="c"># N×5：cx, cy, w, h, angle</span>
+    <span class="k">print</span>(r.obb.xyxyxyxy.shape)      <span class="c"># N×4×2：四角坐标，便于转 GIS</span></code></pre></div></div><div class="pane" data-pane="gee"><div class="codebox"><div class="code-h"><span class="lang">GEE</span><span class="ev v3">V3</span><span style="color:#8aa8a5">GEE 无检测算子；此处只做候选预筛</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> ee
+
+# NDWI 提取水面，连通域计数去掉零星水膜
+ndwi = s2.normalizedDifference([<span class="s">"B3"</span>, <span class="s">"B8"</span>]).rename(<span class="s">"NDWI"</span>)
+water = ndwi.gt(0.15).selfMask()
+conn = water.connectedPixelCount(maxSize=20000, eightConnected=<span class="k">True</span>)
+blob = water.updateMask(conn.gte(60))
+
+vectors = blob.reduceToVectors(
+    geometry=roi, scale=10, geometryType=<span class="s">"polygon"</span>,
+    labelProperty=<span class="s">"blob_id"</span>, eightConnected=<span class="k">True</span>,
+    maxPixels=1e9, tileScale=4)
+vectors = vectors.map(lambda f: f.set(<span class="s">"area_m2"</span>, f.geometry().area(1)))
+
+# 船长量级：几百到两万平方米；阈值按港口实际船型调
+cand = vectors.filter(ee.Filter.<span class="k">and</span>(
+    ee.Filter.gte(<span class="s">"area_m2"</span>, 200),
+    ee.Filter.lte(<span class="s">"area_m2"</span>, 20000)))
+<span class="k">print</span>(<span class="s">"候选斑块数"</span>, cand.size().getInfo())
+ee.batch.Export.table.toDrive(cand, <span class="s">"ship_candidates"</span>, <span class="s">"gee_out"</span>, <span class="s">"csv"</span>).start()</code></pre></div></div></div>
+  <div class="tw"><table class="tb-params"><thead><tr><th>参数</th><th>建议值</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>imgsz</td><td>1024</td><td>与目标像素尺寸匹配；船 100 像素时 1024 足够</td></tr>
+    <tr><td>切片重叠</td><td>200 像素</td><td>保证跨块目标完整出现至少一次</td></tr>
+    <tr><td>batch</td><td>4</td><td>1024 输入显存占用大，按卡调</td></tr>
+    <tr><td>conf</td><td>0.25</td><td>预筛可降到 0.1 保召回，交付时上调</td></tr>
+    <tr><td>NMS iou</td><td>0.3</td><td>旋转框重叠更敏感，阈值低于水平框</td></tr>
+    <tr><td>角度口径</td><td>le90 或 le135，全流程统一</td><td>定义不一致会让 mAP 假性崩盘</td></tr>
+    <tr><td>最小斑块</td><td>60 像素</td><td>低于此面积多为水膜与噪声</td></tr>
+  </tbody></table></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li>标注方向与框架转换方向必须核对：同一个八点序列，顺指针与逆时针会得到相差 90° 的角度。</li><li>小目标检测先放大切片再训，比直接调 anchor 更有效；1024 图块里只占 8 像素的船，网络学不到形状。</li><li>mAP 报告要给每类 AP 与目标尺寸分布，只报一个 mAP 无法判断小目标是否失效。</li><li>GEE 预筛的阈值按水域类型调，浑浊水体 NDWI 偏低，固定 0.15 会漏掉河口船只。</li></ul></div><div class="note good"><span class="th">验收动作</span>挑 20 个跨块目标，检查是否在最终结果里只出现一次；出现双框说明重叠区太小或 NMS 阈值过高。</div>
+</div>
+</section><section id="s6" class=""><div class="sec-h"><div class="sec-num">06</div><div><h2>实例分割</h2><p class="sub">同类也要分开：检测给位置，掩膜给轮廓</p></div></div>
+<div class="card" id="s6-scene">
+  <h3>6.1 场景：要按栋、按棵、按辆统计</h3>
+  <p class="lead">实例分割在检测框内再预测每个目标的像素掩膜，实现“同类不同物”。密集建筑分栋、单棵树木提取、车辆精细轮廓统计都靠它。</p>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>适用</h5><p>单体建筑提取与分栋计数、树冠分割、停车场车辆统计、光伏板逐块核对。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>不适用</h5><p>只需面积总量时用语义分割即可；目标相互遮挡严重时，实例掩膜会粘连，需先解决采集角度。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>输出对象</h5><p>每个实例一组 (box, class, mask)；下游可转多边形，直接算每栋面积、朝向、间距。</p></div>
+  </div>
+<div class="tw"><table class=""><thead><tr><th>难点</th><th>表现</th><th>处理</th></tr></thead><tbody><tr><td>密集相邻</td><td>两栋楼掩膜粘连成一个</td><td>提高分辨率、调 NMS、用分水岭后处理</td></tr><tr><td>小目标</td><td>RPN 生成的候选框不含小目标</td><td>改 anchor 尺寸或切片放大</td></tr><tr><td>长尾类别</td><td>少类 AP 接近 0</td><td>重采样、类别加权、分层评估</td></tr><tr><td>遮挡</td><td>树冠压住建筑边界</td><td>多视角融合或人工复核</td></tr></tbody></table></div>
+  <div class="tip"><span class="th">小字 · 与目标识别的分界</span><ul>
+    <li>目标识别只输出框，框内包含背景；实例分割输出掩膜，能把背景从目标里剥掉。</li>
+    <li>多一个掩膜分支，标注成本成倍上升；标注规范要从“画框”升级为“沿边描点”。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s6-principle">
+  <h3>6.2 原理：两阶段检测加掩膜分支</h3>
+  <p>以 Mask R-CNN 为例：骨干提特征，RPN 生成候选框，RoIAlign 把每个候选区域对齐成固定尺寸特征，再并行两个头——分类回归头给类别与精修框，掩膜头给 K 个二值掩膜（每类一张）。推理时按预测类别取对应掩膜，阈值化后即为实例轮廓。</p>
+  <div class="formula"><span class="dim">// 掩膜分支损失与评价</span>
+L<sub>mask</sub> = −<span class="hl">Σ</span><sub>i</sub> [ y<sub>i</sub> log p<sub>i</sub> + (1−y<sub>i</sub>) log(1−p<sub>i</sub>) ]   <span class="dim">逐像素二元交叉熵</span>
+mask IoU = |M<sub>pred</sub> ∩ M<sub>gt</sub>| / |M<sub>pred</sub> ∪ M<sub>gt</sub>|
+AP<sub>mask</sub>: 在 IoU 阈值 0.5:0.05:0.95 上取平均</div>
+  <p>RoIAlign 用双线性插值取特征，避免 RoIPool 的量化误差；这一步对 0.5 m 分辨率建筑边界影响明显，是 Mask R-CNN 比早期方法边界更准的直接原因。</p>
+</div>
+
+<div class="card" id="s6-logic">
+  <h3>6.3 逻辑：多边形标注进，多边形产品出</h3>
+<div class="pipe"><div class="chip"><b>① 标</b>建筑多边形 → COCO json</div><span class="arw">→</span><div class="chip"><b>② 训</b>骨干 + RPN + 双头</div><span class="arw">→</span><div class="chip"><b>③ 推</b>框、类、掩膜三件套</div><span class="arw">→</span><div class="chip"><b>④ 滤</b>置信度 + 掩膜面积</div><span class="arw">→</span><div class="chip"><b>⑤ 转</b>掩膜 → 多边形</div><span class="arw">→</span><div class="chip"><b>⑥ 统</b>逐栋面积与计数</div></div>
+  <ol>
+    <li><b>polygon → RLE/掩膜</b>：标注型变。COCO 用多边形或 RLE，训练前统一成掩膜张量。</li>
+    <li><b>掩膜张量 → N×H×W</b>：每个实例一张，通道数随实例数变化，不能直接当语义掩膜用。</li>
+    <li><b>掩膜 → 多边形</b>：轮廓追踪后简化，简化容差过大会把建筑直角磨圆。</li>
+    <li><b>实例 → 统计表</b>：面积、周长、朝向、中心点，这才是业务侧真正使用的对象。</li>
+  </ol>
+  <div class="tip"><span class="th">小字 · 为什么掩膜不能直接相加</span><ul>
+    <li>实例掩膜是“每个实例一张”，直接求和会得到重叠区域大于 1 的结果，不能当类别图。</li>
+    <li>要转成语义图，需按置信度排序后逐个写入，后写覆盖先写，或取最大置信度。</li>
+    <li>相邻建筑粘连多发生在掩膜阈值 0.5 附近，调阈值只能在查全与分离度之间取舍。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s6-process">
+  <h3>6.4 过程：torchvision Mask R-CNN / GEE 近似实例</h3>
+  <p class="lead">GEE 没有实例分割算子。可用的近似是把 SNIC 超像素当作候选对象，用面积与形状阈值筛出单体，再按对象出多边形；这能用于制图和初筛，不能用于 mask AP 评价。</p>
+<div class="langtabs" data-tabs><div class="tabbar"><button class="on" data-pane="py">Python · 本地栈</button><button data-pane="gee">GEE · 云端栈</button></div><div class="pane on" data-pane="py"><div class="codebox"><div class="code-h"><span class="lang">Python</span><span class="ev v2">V2</span><span style="color:#8aa8a5">依赖 torchvision；数据加载器需按实际目录实现</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> torch
+<span class="k">from</span> torchvision.models.detection <span class="k">import</span> maskrcnn_resnet50_fpn_v2
+<span class="k">from</span> torchvision.models.detection.faster_rcnn <span class="k">import</span> FastRCNNPredictor
+
+model = maskrcnn_resnet50_fpn_v2(weights=<span class="s">"DEFAULT"</span>)
+in_feat = model.roi_heads.box_predictor.cls_score.in_features
+model.roi_heads.box_predictor = FastRCNNPredictor(in_feat, num_classes=3)
+<span class="c"># num_classes 含背景：1 背景 + 2 目标类</span>
+
+<span class="k">class</span> InstanceDataset(torch.utils.data.Dataset):
+    <span class="k">def</span> __init__(<span class="k">self</span>, items): <span class="k">self</span>.items = items
+    <span class="k">def</span> __len__(<span class="k">self</span>): <span class="k">return</span> <span class="k">len</span>(<span class="k">self</span>.items)
+    <span class="k">def</span> __getitem__(<span class="k">self</span>, i):
+        img, boxes, labels, masks = <span class="k">self</span>.items[i]   <span class="c"># N×4 xyxy, N, N×H×W</span>
+        target = {<span class="s">"boxes"</span>: torch.as_tensor(boxes, dtype=torch.float32),
+                  <span class="s">"labels"</span>: torch.as_tensor(labels, dtype=torch.int64),
+                  <span class="s">"masks"</span>: torch.as_tensor(masks, dtype=torch.uint8)}
+        <span class="k">return</span> img, target
+
+opt = torch.optim.SGD([p <span class="k">for</span> p <span class="k">in</span> model.parameters() <span class="k">if</span> p.requires_grad],
+                      lr=0.005, momentum=0.9, weight_decay=1e-4)
+model.train()
+<span class="k">for</span> img, target <span class="k">in</span> loader:
+    loss = sum(model([img], [target]).values())
+    opt.zero_grad(); loss.backward(); opt.step()</code></pre></div></div><div class="pane" data-pane="gee"><div class="codebox"><div class="code-h"><span class="lang">GEE</span><span class="ev v3">V3</span><span style="color:#8aa8a5">近似实例，不是 mask AP 意义上的实例分割</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> ee
+
+# 超像素分割：每个 segments 值可当作一个候选单体
+snic = ee.Algorithms.Image.Segmentation.SNIC(
+    image=img.select([<span class="s">"B2"</span>, <span class="s">"B3"</span>, <span class="s">"B4"</span>]),
+    size=8, compactness=0.3, connectivity=8)
+seg = snic.select(<span class="s">"segments"</span>)
+
+# 每个对象的像元面积求和，过滤过小与过大的段
+area = ee.Image.pixelArea().rename(<span class="s">"px"</span>).addBands(seg)
+obj_area = area.reduceConnectedComponents(ee.Reducer.sum(), <span class="s">"segments"</span>, 256)
+
+instances = seg.updateMask(obj_area.gte(300).And(obj_area.lte(20000))) \
+    .reduceToVectors(geometry=roi, scale=10, geometryType=<span class="s">"polygon"</span>,
+                     labelProperty=<span class="s">"seg_id"</span>, eightConnected=<span class="k">False</span>,
+                     maxPixels=1e9, tileScale=4)
+<span class="k">print</span>(<span class="s">"候选单体数"</span>, instances.size().getInfo())</code></pre></div></div></div>
+  <div class="tw"><table class="tb-params"><thead><tr><th>参数</th><th>建议值</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>num_classes</td><td>目标类数 + 1</td><td>第 0 类固定为背景，漏加会让标签整体错位</td></tr>
+    <tr><td>batch</td><td>2</td><td>掩膜分支显存占用高，单卡通常只能 2–4</td></tr>
+    <tr><td>lr</td><td>0.005（SGD）</td><td>微调检测头用大学习率，骨干可冻结</td></tr>
+    <tr><td>anchor sizes</td><td>按目标像素尺寸设 16–128</td><td>默认 anchor 对小建筑召回低</td></tr>
+    <tr><td>掩膜阈值</td><td>0.5</td><td>上调分离度变好、召回下降</td></tr>
+    <tr><td>SNIC size</td><td>8–15 像素</td><td>决定单体粒度，太小会把一栋楼切碎</td></tr>
+    <tr><td>对象面积</td><td>300–20000 平方米</td><td>按建筑与树冠实际尺度设</td></tr>
+  </tbody></table></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li>COCO 预训练权重里没有“建筑”“树冠”这些类，必须重训检测头；直接推理只会得到 person/car 等 COCO 类。</li><li>掩膜与框来自两个头，可能不一致：框内掩膜为空时要按低置信度丢弃，否则产品里出现空实例。</li><li>GEE 的 SNIC 近似受超像素尺度影响极大，同一栋楼在不同 size 下可能被切成 1 段或 4 段，不能当稳定单体产品。</li><li>转多边形后要检查拓扑：自相交与孔洞会让面积统计算出负数或重复计算。</li></ul></div><div class="note good"><span class="th">验收动作</span>随机抽 10 个实例叠加原图，检查掩膜是否贴合屋顶边界；再统计实例数与人眼计数差是否在 5% 内。</div>
+</div>
+</section><section id="s7" class=""><div class="sec-h"><div class="sec-num">07</div><div><h2>面向对象分割</h2><p class="sub">先分块再分类，用对象压住椒盐噪声</p></div></div>
+<div class="card" id="s7-scene">
+  <h3>7.1 场景：高分辨率、地块级、图斑统计</h3>
+  <p class="lead">面向对象先把影像切成内部光谱与纹理同质的对象（超像素或图斑），再以对象为单位提特征、分类。它天生适合高分辨率影像与地块级统计。</p>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>适用</h5><p>高分影像地块分类、地理国情监测、图斑级面积统计、变化检测的预处理分割。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>不适用</h5><p>中低分辨率大范围制图，对象尺度难以统一；目标极小时对象会被过度合并。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>输出对象</h5><p>带唯一 id 的对象层，每个对象有一组特征（均值、标准差、面积、周长、紧致度）与类别。</p></div>
+  </div>
+<div class="tw"><table class=""><thead><tr><th>算法</th><th>机制</th><th>平台</th><th>适用</th></tr></thead><tbody><tr><td>SNIC</td><td>规则网格种子 + 五维距离优先队列</td><td>GEE、本地</td><td>大区域快速超像素，内存友好</td></tr><tr><td>SLIC</td><td>k-means 约束在空间邻域</td><td>本地 skimage</td><td>中小图精细分割</td></tr><tr><td>多尺度分割</td><td>区域合并，尺度参数控制</td><td>eCognition</td><td>专业图斑级项目</td></tr><tr><td>Mean-Shift</td><td>核密度梯度爬山</td><td>本地</td><td>纹理复杂影像，速度慢</td></tr></tbody></table></div>
+  <div class="tip"><span class="th">小字 · 对象不是越小越好</span><ul>
+    <li>对象过小等于没分，椒盐噪声照旧；对象过大则把不同地物合并，边界错得系统性。</li>
+    <li>判断尺度是否合适，看对象边界是否贴合地物边界，而不是看对象数量。</li>
+    <li>对象级样本必须整对象继承标签，不能在一个对象里既标 A 又标 B。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s7-principle">
+  <h3>7.2 原理：五维空间里的距离</h3>
+  <p>SNIC 与 SLIC 都把像元放进一个五维空间：三维颜色（或光谱）加二维坐标。距离同时考虑光谱差异与空间距离，用紧致度参数 m 平衡两者。种子按规则网格布设，像元归入距离最近的种子，形成大小相近、边界贴合的超像素。</p>
+  <div class="formula"><span class="dim">// SNIC/SLIC 的五维距离</span>
+d<sub>c</sub> = ‖c<sub>i</sub> − c<sub>k</sub>‖        <span class="dim">光谱距离</span>
+d<sub>s</sub> = ‖(x<sub>i</sub>, y<sub>i</sub>) − (x<sub>k</sub>, y<sub>k</sub>)‖   <span class="dim">空间距离</span>
+D = √( (d<sub>c</sub>/m)<sup>2</sup> + (d<sub>s</sub>/S)<sup>2</sup> )   <span class="dim">m 紧致度，S 种子间距</span></div>
+  <p>m 越大越偏向正方形、边界贴合度下降；m 趋近 0 时空间项失效，退化为纯光谱聚类。矩形地块场景把 m 设小甚至设 0，城市不规则地物则适当增大。</p>
+<div class="tw"><table class=""><thead><tr><th>对象特征</th><th>计算</th><th>判别力</th></tr></thead><tbody><tr><td>波段均值</td><td>对象内像元均值</td><td>最主要，决定类别</td></tr><tr><td>波段标准差</td><td>对象内方差开方</td><td>区分建筑（高方差）与裸地（低方差）</td></tr><tr><td>面积</td><td>像元数 × 像元面积</td><td>过滤碎斑，区分道路与场地</td></tr><tr><td>周长面积比</td><td>周长 / 面积</td><td>长条形道路比值高，地块比值低</td></tr><tr><td>紧致度</td><td>4πA / P²</td><td>形状规则度，建筑与农田差异明显</td></tr></tbody></table></div>
+</div>
+
+<div class="card" id="s7-logic">
+  <h3>7.3 逻辑：从像元表到对象表</h3>
+<div class="pipe"><div class="chip"><b>① 分</b>影像 → 超像素标签</div><span class="arw">→</span><div class="chip"><b>② 汇</b>对象内像元 → 均值/方差</div><span class="arw">→</span><div class="chip"><b>③ 形</b>面积/周长/紧致度</div><span class="arw">→</span><div class="chip"><b>④ 训</b>对象级样本 → 分类器</div><span class="arw">→</span><div class="chip"><b>⑤ 判</b>逐对象分类</div><span class="arw">→</span><div class="chip"><b>⑥ 投</b>对象标签回写像元</div></div>
+  <ol>
+    <li><b>(H,W,B) → (H,W) 标签</b>：分割只产对象编号，不产类别。</li>
+    <li><b>像元表 → 对象表</b>：按对象 id 聚合，行数从百万级降到万级，这是计算量骤降的原因。</li>
+    <li><b>对象标签 → 像元图</b>：把对象类别回写到其覆盖的每个像元，得到无椒盐的类别图。</li>
+    <li><b>对象 → 矢量</b>：按对象边界出多边形，属性表带类别与面积。</li>
+  </ol>
+  <div class="tip"><span class="th">小字 · 对象级分类的样本陷阱</span><ul>
+    <li>一个对象就是一个样本，不是对象内每个像元一个样本；按像元抽会把大对象重复计入。</li>
+    <li>样本对象应覆盖各类的尺度范围，全挑大地块会让小地块系统性错分。</li>
+    <li>训练对象与验证对象不能相邻共享边界，否则空间泄漏仍然存在。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s7-process">
+  <h3>7.4 过程：skimage SLIC / GEE SNIC</h3>
+<div class="langtabs" data-tabs><div class="tabbar"><button class="on" data-pane="py">Python · 本地栈</button><button data-pane="gee">GEE · 云端栈</button></div><div class="pane on" data-pane="py"><div class="codebox"><div class="code-h"><span class="lang">Python</span><span class="ev v2">V2</span><span style="color:#8aa8a5">依赖 scikit-image；prof 需从源影像继承</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> numpy <span class="k">as</span> np, rasterio <span class="k">as</span> rio
+<span class="k">from</span> skimage.segmentation <span class="k">import</span> slic
+<span class="k">from</span> skimage.measure <span class="k">import</span> regionprops_table
+<span class="k">from</span> sklearn.ensemble <span class="k">import</span> RandomForestClassifier
+
+<span class="k">with</span> rio.<span class="k">open</span>(<span class="s">"hr.tif"</span>) <span class="k">as</span> src:
+    img = np.moveaxis(src.read([1, 2, 3]), 0, -1)      <span class="c"># H×W×3</span>
+labels = slic(img, n_segments=3000, compactness=15,
+              start_label=1, channel_axis=-1)
+
+props = regionprops_table(labels, intensity_image=img,
+                          properties=(<span class="s">"label"</span>, <span class="s">"area"</span>, <span class="s">"perimeter"</span>,
+                                      <span class="s">"mean_intensity"</span>, <span class="s">"std_intensity"</span>))
+X_obj = np.column_stack([
+    props[<span class="s">"area"</span>], props[<span class="s">"perimeter"</span>],
+    np.mean(props[<span class="s">"mean_intensity"</span>], axis=1),
+    np.mean(props[<span class="s">"std_intensity"</span>], axis=1),
+])
+
+<span class="k">def</span> object_labels(labels, pts):
+    <span class="c"># pts: [(row, col, class)]；样点所在对象整体继承标签</span>
+    y = np.zeros(labels.max() + 1, dtype=<span class="k">int</span>)
+    <span class="k">for</span> row, col, cls <span class="k">in</span> pts:
+        y[labels[row, col]] = cls
+    <span class="k">return</span> y
+
+y_obj = object_labels(labels, sample_points)
+rf = RandomForestClassifier(n_estimators=200)
+rf.fit(X_obj[y_obj &gt; 0], y_obj[y_obj &gt; 0])
+obj_pred = rf.predict(X_obj)
+obj_pred[y_obj &gt; 0] = y_obj[y_obj &gt; 0]          <span class="c"># 训练对象强制保真</span>
+
+out = obj_pred[labels - 1].astype(<span class="s">"uint8"</span>)       <span class="c"># 对象标签回写像元</span>
+<span class="k">with</span> rio.<span class="k">open</span>(<span class="s">"obj_class.tif"</span>, <span class="s">"w"</span>, **prof) <span class="k">as</span> dst:
+    dst.write(out, 1)</code></pre></div></div><div class="pane" data-pane="gee"><div class="codebox"><div class="code-h"><span class="lang">GEE</span><span class="ev v3">V3</span><span style="color:#8aa8a5">签名按 GEE 文档核对；size 单位为像素</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> ee
+
+BANDS = [<span class="s">"B2"</span>, <span class="s">"B3"</span>, <span class="s">"B4"</span>, <span class="s">"B8"</span>]
+snic = ee.Algorithms.Image.Segmentation.SNIC(
+    image=feat.select(BANDS), size=30, compactness=0.1, connectivity=8)
+seg = snic.select(<span class="s">"segments"</span>)
+obj_feat = snic.select([b + <span class="s">"_mean"</span> <span class="k">for</span> b <span class="k">in</span> BANDS]).addBands(seg)
+
+train = obj_feat.sampleRegions(collection=samples, properties=[<span class="s">"class"</span>],
+                               scale=10, tileScale=4).randomColumn(<span class="s">"r"</span>, 42)
+rf = (ee.Classifier.smileRandomForest(100)
+      .train(features=train.filter(ee.Filter.lt(<span class="s">"r"</span>, 0.7)),
+             classProperty=<span class="s">"class"</span>,
+             inputProperties=[b + <span class="s">"_mean"</span> <span class="k">for</span> b <span class="k">in</span> BANDS]))
+
+pixel_pred = obj_feat.select([b + <span class="s">"_mean"</span> <span class="k">for</span> b <span class="k">in</span> BANDS]).classify(rf)
+# 对象内众数投票，把逐像元预测拉回对象级，去掉内部碎斑
+obj_pred = pixel_pred.addBands(seg).reduceConnectedComponents(
+    ee.Reducer.mode(), <span class="s">"segments"</span>, 256)
+<span class="k">print</span>(obj_pred.bandNames().getInfo())</code></pre></div></div></div>
+  <div class="tw"><table class="tb-params"><thead><tr><th>参数</th><th>建议值</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>n_segments / size</td><td>本地 2000–5000；GEE size 20–40</td><td>size 是种子间距（像素），随分辨率变物理尺度</td></tr>
+    <tr><td>compactness</td><td>15（本地）/ 0–0.3（GEE）</td><td>越大越方；矩形地块取小值</td></tr>
+    <tr><td>connectivity</td><td>8</td><td>八邻域连接，4 邻域会产生锯齿</td></tr>
+    <tr><td>最小对象面积</td><td>50–100 平方米</td><td>过滤碎斑，低于此无统计意义</td></tr>
+    <tr><td>样本单位</td><td>对象，不是像元</td><td>避免大对象被重复计入</td></tr>
+    <tr><td>对象特征</td><td>均值 + 标准差 + 面积 + 紧致度</td><td>只给均值会丢掉建筑与裸地的方差差异</td></tr>
+  </tbody></table></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li>GEE 的 size 以像素计，10 m 影像上 size=30 相当于 300 m 对象；换分辨率必须重算物理尺度。</li><li>compactness=0 时空间项失效，纯光谱聚类会产生大量狭长对象，适合条田但不利于城区。</li><li>对象级精度要按对象统计，不能按像元统计：一个对象错了会计入几十上百个像元。</li><li>对象边界跨图幅时会被切断，大面积工程要按分幅重叠处理再合并。</li></ul></div><div class="note good"><span class="th">验收动作</span>把对象边界叠加到原图，随机看 20 个对象：边界是否贴合地物、是否有对象横跨两类地物。</div>
+</div>
+</section><section id="s8" class=""><div class="sec-h"><div class="sec-num">08</div><div><h2>变化检测</h2><p class="sub">两期影像对齐之后，问“哪里变了、变成了什么”</p></div></div>
+<div class="card" id="s8-scene">
+  <h3>8.1 场景：双期对比，输出变化位置与类型</h3>
+  <p class="lead">变化检测对同一区域两个时相的影像做配准与比对，输出变化二值图或变化类型图。城市扩张、森林砍伐、灾后损毁、违法用地巡查都属这一类。</p>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>适用</h5><p>两期高分或中分影像、时相接近、云量低；需要变化位置与范围，或需要变化类型。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>不适用</h5><p>两期季节差异大、配准误差超过 1 像素、辐射条件差异大时，伪变化会淹掉真变化。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>输出对象</h5><p>变化二值掩膜、变化类型图、变化图斑矢量；三者对应精度评价与业务交付不同口径。</p></div>
+  </div>
+<div class="tw"><table class=""><thead><tr><th>方法</th><th>机制</th><th>能给出类型</th><th>短板</th></tr></thead><tbody><tr><td>代数差值 / 比值</td><td>波段或指数相减，阈值分割</td><td>否</td><td>受辐射与物候影响大</td></tr><tr><td>分类后比较</td><td>两期各自分类，再逐像元比较</td><td>是</td><td>两期分类误差叠加，漏检累积</td></tr><tr><td>直接分类（双输入）</td><td>双期影像堆叠后一起分类</td><td>是</td><td>需要变化样本，类别体系要完整</td></tr><tr><td>孪生网络（BIT 等）</td><td>双分支特征 + 时空注意力</td><td>二值或类型</td><td>需 GPU 与成对标注，跨区域泛化待验证</td></tr></tbody></table></div>
+  <div class="tip"><span class="th">小字 · 三种“变化”不是一回事</span><ul>
+    <li>光谱变化：反射率或指数变了，不代表地物类别变了，可能是物候或土壤湿度。</li>
+    <li>类别变化：分类结果从 A 变 B，这是业务最常要的“变成了什么”。</li>
+    <li>结构变化：建筑从无到有、道路新增，通常需要高分影像与形态特征。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s8-principle">
+  <h3>8.2 原理：差值给位置，分类给类型</h3>
+  <p>最简单的是指数差值：两期 NDVI 相减，负值超过阈值视为植被减少。阈值可取固定值，也可用 Otsu 自动求。差值法只回答“变了没有”，不回答“变成了什么”。要类型就必须做分类后比较，或用双输入网络直接学“A→B”的映射。</p>
+  <div class="formula"><span class="dim">// 差值 + Otsu + 指标</span>
+Δ = I<sub>t2</sub> − I<sub>t1</sub>                 <span class="dim">指数或波段差值</span>
+τ = Otsu(|Δ|)                    <span class="dim">自动阈值，按场景可换固定值</span>
+Precision = TP/(TP+FP), Recall = TP/(TP+FN)
+F1 = 2PR/(P+R),  IoU = TP/(TP+FP+FN)</div>
+  <p>深度学习路线以 BIT 为代表：双分支骨干提特征，把像元级特征聚成视觉 token，用 Transformer 编码器建模时空上下文，再由解码器把上下文增强回原特征。ChangeFormer 则用多层 Transformer 编码器直接做多尺度差分。两者在 LEVIR-CD 上的 F1 分别报到 89.31% 与 90.40%（论文口径，见第 12 节）。</p>
+</div>
+
+<div class="card" id="s8-logic">
+  <h3>8.3 逻辑：配准与归一化在前，模型在后</h3>
+<div class="pipe"><div class="chip"><b>① 配</b>两期几何配准 < 1 像素</div><span class="arw">→</span><div class="chip"><b>② 归</b>辐射归一化 / 相对校正</div><span class="arw">→</span><div class="chip"><b>③ 差</b>指数差值或双期堆叠</div><span class="arw">→</span><div class="chip"><b>④ 判</b>阈值 / 分类 / 网络</div><span class="arw">→</span><div class="chip"><b>⑤ 清</b>形态学 + 最小图斑</div><span class="arw">→</span><div class="chip"><b>⑥ 型</b>变化类型归并</div></div>
+  <ol>
+    <li><b>两幅影像 → 共同网格</b>：重采样到同一投影与分辨率，配准误差必须小于 1 像素，否则边界全是伪变化。</li>
+    <li><b>反射率 → 可比数值</b>：相对辐射归一化或直方图匹配，消除传感器与大气差异。</li>
+    <li><b>差值图 → 二值图</b>：阈值化后做开闭运算，去掉孤立像元与孔洞。</li>
+    <li><b>二值图 → 类型图</b>：用两期分类结果交叉制表，得到“A→B”的转移矩阵。</li>
+  </ol>
+  <div class="tip"><span class="th">小字 · 伪变化的四个来源</span><ul>
+    <li>物候：两期相差两三个月，农田从裸土到抽穗，NDVI 差异巨大但与地物变化无关。</li>
+    <li>配准：误差 2 像素时，建筑边缘会出现一圈“变化”，形态学清不掉。</li>
+    <li>阴影与云：云影方向随太阳高度变化，阴影被误判为水体或建筑。</li>
+    <li>潮位与水位：河口与水库两期水位不同，水边线整体平移。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s8-process">
+  <h3>8.4 过程：NDVI 差值 + Otsu / GEE 双期对比</h3>
+<div class="langtabs" data-tabs><div class="tabbar"><button class="on" data-pane="py">Python · 本地栈</button><button data-pane="gee">GEE · 云端栈</button></div><div class="pane on" data-pane="py"><div class="codebox"><div class="code-h"><span class="lang">Python</span><span class="ev v2">V2</span><span style="color:#8aa8a5">依赖 rasterio/skimage；波段号按影像改</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> numpy <span class="k">as</span> np, rasterio <span class="k">as</span> rio
+<span class="k">from</span> skimage.filters <span class="k">import</span> threshold_otsu
+<span class="k">from</span> skimage.morphology <span class="k">import</span> remove_small_objects, binary_closing, disk
+
+<span class="k">def</span> ndvi(path):
+    <span class="k">with</span> rio.<span class="k">open</span>(path) <span class="k">as</span> src:
+        red, nir = src.read(3), src.read(4)      <span class="c"># 按实际波段顺序改</span>
+        prof = src.profile.copy()
+    <span class="k">return</span> (nir - red) / (nir + red + 1e-6), prof
+
+a, prof = ndvi(<span class="s">"s2_2021.tif"</span>)
+b, _ = ndvi(<span class="s">"s2_2023.tif"</span>)
+d = b - a
+valid = np.isfinite(d)
+thr = threshold_otsu(np.abs(d[valid]))           <span class="c"># 自动阈值，也可固定 0.15</span>
+raw = d &lt; -thr                                    <span class="c"># NDVI 下降视为退化</span>
+
+change = binary_closing(raw, disk(2))
+change = remove_small_objects(change, min_size=50)
+prof.update(count=1, dtype=<span class="s">"uint8"</span>, nodata=0)
+<span class="k">with</span> rio.<span class="k">open</span>(<span class="s">"change.tif"</span>, <span class="s">"w"</span>, **prof) <span class="k">as</span> dst:
+    dst.write(change.astype(<span class="s">"uint8"</span>), 1)
+
+px = abs(prof[<span class="s">"transform"</span>].a)
+<span class="k">print</span>(<span class="s">"变化面积 km2"</span>, round(change.sum() * px * px / 1e6, 3))</code></pre></div></div><div class="pane" data-pane="gee"><div class="codebox"><div class="code-h"><span class="lang">GEE</span><span class="ev v3">V3</span><span style="color:#8aa8a5">mask_s2 复用第 03 章函数；阈值需本地标定</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> ee
+
+<span class="k">def</span> s2_composite(start, end):
+    <span class="k">return</span> (ee.ImageCollection(<span class="s">"COPERNICUS/S2_SR_HARMONIZED"</span>)
+            .filterBounds(roi).filterDate(start, end)
+            .filter(ee.Filter.lt(<span class="s">"CLOUDY_PIXEL_PERCENTAGE"</span>, 20))
+            .map(mask_s2).median())
+
+pre = s2_composite(<span class="s">"2021-01-01"</span>, <span class="s">"2021-12-31"</span>)
+post = s2_composite(<span class="s">"2023-01-01"</span>, <span class="s">"2023-12-31"</span>)
+dndvi = (post.normalizedDifference([<span class="s">"B8"</span>, <span class="s">"B4"</span>])
+         .subtract(pre.normalizedDifference([<span class="s">"B8"</span>, <span class="s">"B4"</span>]))
+         .rename(<span class="s">"dNDVI"</span>))
+
+raw = dndvi.lt(-0.15).selfMask()                  # 阈值按区域与季节调
+conn = raw.connectedPixelCount(maxSize=2000, eightConnected=<span class="k">True</span>)
+change = raw.updateMask(conn.gte(20))             # 去掉小于 20 像元的碎斑
+
+area = change.multiply(ee.Image.pixelArea()).reduceRegion(
+    reducer=ee.Reducer.sum(), geometry=roi, scale=10,
+    maxPixels=1e9, tileScale=4)
+<span class="k">print</span>(<span class="s">"变化面积 m2"</span>, area.getInfo())
+
+ee.batch.Export.image.toDrive(
+    image=change.uint8(), description=<span class="s">"change_2021_2023"</span>, region=roi,
+    scale=10, crs=<span class="s">"EPSG:32649"</span>, maxPixels=1e13).start()</code></pre></div></div></div>
+  <div class="tw"><table class="tb-params"><thead><tr><th>参数</th><th>建议值</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>配准误差</td><td>&lt; 1 像素</td><td>超过 1 像素，边缘伪变化无法用后处理清掉</td></tr>
+    <tr><td>时相</td><td>同季节、同月份</td><td>错季对比会把物候当变化</td></tr>
+    <tr><td>阈值</td><td>Otsu 或固定 0.1–0.2</td><td>固定阈值跨区域不稳，需按区域标定</td></tr>
+    <tr><td>最小图斑</td><td>20–50 像元</td><td>压碎斑，同时会漏掉小面积新增建筑</td></tr>
+    <tr><td>形态学核</td><td>disk(2)</td><td>闭运算填孔，开运算去孤立点</td></tr>
+    <tr><td>变化类型</td><td>两期分类交叉表</td><td>差值法给不了类型，必须加分类</td></tr>
+  </tbody></table></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li>先做配准检查：在两期影像上取 20 个同名点，残差中误差超过 1 像素就不要往下做。</li><li>NDVI 差值对植被变化敏感，对建筑扩张不敏感；建筑变化改用 NDBI 或后向散射。</li><li>分类后比较能出类型，但两期误差会叠加：单期 OA 0.9 时，变化类型正确率上限约 0.81。</li><li>深度学习模型需要成对标注，跨城市直接套用前要先在本地验证集上测 F1。</li></ul></div><div class="note good"><span class="th">验收动作</span>用两期影像人工勾 50 个变化与 50 个未变化样本，算 F1；F1 低于 0.7 时先查配准与季节，不要先调模型。</div>
+</div>
+</section><section id="s9" class=""><div class="sec-h"><div class="sec-num">09</div><div><h2>全景分割</h2><p class="sub">语义管背景、实例管前景，每个像素只有一个编号</p></div></div>
+<div class="card" id="s9-scene">
+  <h3>9.1 场景：一张图里所有要素都要编号</h3>
+  <p class="lead">全景分割统一语义分割与实例分割：为每个像素赋予唯一标签，同时区分“可数个体”（things）与“不可数区域”（stuff）。数字孪生底图、综合地理要素提取会用这种统一编码。</p>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>适用</h5><p>需要一张图同时表达建筑（可数）与水体、植被（不可数）；下游要做统一编号的要素库。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>不适用</h5><p>只需类别面积时用语义分割，成本低得多；只关心单体时用实例分割，不必背 stuff 的标注。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>输出对象</h5><p>每个像元一个 segment id，每个 id 带类别与是否 thing；评价用 PQ，不用 mIoU。</p></div>
+  </div>
+<div class="tw"><table class=""><thead><tr><th>概念</th><th>含义</th><th>例子</th><th>处理</th></tr></thead><tbody><tr><td>things</td><td>可数个体，同类要分开</td><td>建筑、车辆、船、树</td><td>保留实例 id</td></tr><tr><td>stuff</td><td>不可数区域，同类合并</td><td>水体、草地、裸地、道路面</td><td>按类别合并为一个 id</td></tr><tr><td>PQ</td><td>全景质量，SQ × RQ</td><td>综合实例与语义</td><td>匹配 IoU &gt; 0.5 才算命中</td></tr><tr><td>SQ / RQ</td><td>分割质量 / 识别质量</td><td>分别看边界与漏检</td><td>RQ 反映漏检与误检</td></tr></tbody></table></div>
+  <div class="tip"><span class="th">小字 · 道路为什么常被当作 stuff</span><ul>
+    <li>道路网连成一片，按“条”计数没有业务意义，按区域合并更合理。</li>
+    <li>但停车场里的车是 things，必须逐辆分开；同一幅图里两类对象并存，正是全景分割要解决的问题。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s9-principle">
+  <h3>9.2 原理：一套掩膜，两套规则</h3>
+  <p>网络同时输出语义分割的逐像元类别与实例分割的一组掩膜，融合时按规则消解冲突：things 保留各自的实例掩膜，stuff 把同类实例合并成一张区域掩膜，最后给每个像素写唯一 id。Mask2Former 用掩码注意力统一三类分割，是当前通用性最好的结构之一。</p>
+  <div class="formula"><span class="dim">// 全景质量</span>
+PQ = SQ × RQ
+SQ = <span class="hl">Σ</span><sub>(i,j)∈TP</sub> IoU(p<sub>i</sub>, g<sub>j</sub>) / |TP|
+RQ = |TP| / ( |TP| + 0.5|FP| + 0.5|FN| )
+<span class="dim">匹配条件：同一类别且 IoU &gt; 0.5</span></div>
+  <p>PQ 的分母把漏检与误检各算一半，因此它同时惩罚“少分”和“多分”。报告 PQ 时必须同时给 SQ 与 RQ，否则看不出是边界糊还是漏检多。</p>
+</div>
+
+<div class="card" id="s9-logic">
+  <h3>9.3 逻辑：先各自预测，再按规则融合</h3>
+<div class="pipe"><div class="chip"><b>① 语</b>语义头 → 逐像元类别</div><span class="arw">→</span><div class="chip"><b>② 实</b>实例头 → N 个掩膜</div><span class="arw">→</span><div class="chip"><b>③ 融</b>things 保留、stuff 合并</div><span class="arw">→</span><div class="chip"><b>④ 冲</b>重叠区按置信度消解</div><span class="arw">→</span><div class="chip"><b>⑤ 编</b>每像素写唯一 id</div><span class="arw">→</span><div class="chip"><b>⑥ 评</b>PQ / SQ / RQ</div></div>
+  <ol>
+    <li><b>像素 → (类别, 实例)</b>：两套输出在数据结构上先分开，融合是后处理。</li>
+    <li><b>实例掩膜 → 区域掩膜</b>：stuff 类把所有同类实例按位或合并，去掉实例编号。</li>
+    <li><b>冲突消解</b>：一个像素被多个掩膜覆盖时，按置信度或面积优先级取一个，保证唯一 id。</li>
+    <li><b>id 编码</b>：常见做法是“类别 × 10<sup>6</sup> + 实例号”，便于反解类别与个体。</li>
+  </ol>
+  <div class="tip"><span class="th">小字 · 全景与语义的分工</span><ul>
+    <li>语义分割的 mIoU 不看个体，建筑连片也不扣分；全景分割会因两栋楼粘成一段而扣 RQ。</li>
+    <li>全景标注成本最高：既要逐像元类别，又要逐个体描边，标注周期通常是语义的 3 倍以上。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s9-process">
+  <h3>9.4 过程：Mask2Former / GEE 组装近似</h3>
+  <p class="lead">GEE 没有全景分割算子，只能用“语义分类 + 超像素编号”组装出制图级唯一 id。这种结果可用于底图展示，但不能用来算 PQ。</p>
+<div class="langtabs" data-tabs><div class="tabbar"><button class="on" data-pane="py">Python · 本地栈</button><button data-pane="gee">GEE · 云端栈</button></div><div class="pane on" data-pane="py"><div class="codebox"><div class="code-h"><span class="lang">Python</span><span class="ev v2">V2</span><span style="color:#8aa8a5">依赖 transformers；COCO 类别与遥感不对应</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> torch
+<span class="k">from</span> transformers <span class="k">import</span> AutoImageProcessor, Mask2FormerForUniversalSegmentation
+
+ckpt = <span class="s">"facebook/mask2former-swin-small-coco-panoptic"</span>
+proc = AutoImageProcessor.from_pretrained(ckpt)
+model = Mask2FormerForUniversalSegmentation.from_pretrained(ckpt).eval()
+
+inputs = proc(images=rgb, return_tensors=<span class="s">"pt"</span>)      <span class="c"># rgb: H×W×3</span>
+<span class="k">with</span> torch.no_grad():
+    out = model(**inputs)
+res = proc.post_process_panoptic_segmentation(
+    out, target_sizes=[rgb.shape[:2]], threshold=0.5)[0]
+
+seg, info = res[<span class="s">"segmentation"</span>], res[<span class="s">"segments_info"</span>]
+<span class="k">print</span>(<span class="s">"区域数"</span>, <span class="k">len</span>(info), <span class="s">"唯一 id 数"</span>, <span class="k">int</span>(seg.max()) + 1)
+<span class="c"># 遥感需用建筑/水体/植被数据重训，COCO 权重只作结构参考</span></code></pre></div></div><div class="pane" data-pane="gee"><div class="codebox"><div class="code-h"><span class="lang">GEE</span><span class="ev v3">V3</span><span style="color:#8aa8a5">制图级组装，不能用于 PQ 评价</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> ee
+
+seg = ee.Algorithms.Image.Segmentation.SNIC(
+    image=img, size=10, compactness=0.2, connectivity=8).select(<span class="s">"segments"</span>)
+cls = feat.classify(rf)                  # 1建筑 2道路 3植被 4水体
+
+# things：建筑/道路保留超像素编号；stuff：植被/水体按类合并
+is_stuff = cls.gte(3)
+pid = seg.add(cls.multiply(1000000))
+pid = pid.where(is_stuff, cls.multiply(1000000)).rename(<span class="s">"panoptic_id"</span>)
+
+<span class="k">print</span>(pid.bandNames().getInfo())
+# 该结果只保证唯一编号，不满足 PQ 所需的实例级匹配</code></pre></div></div></div>
+  <div class="tw"><table class="tb-params"><thead><tr><th>参数</th><th>建议值</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>thing_classes</td><td>建筑、车辆、船、树</td><td>可数类保留实例 id</td></tr>
+    <tr><td>stuff_classes</td><td>水体、草地、裸地、道路面</td><td>同类合并成一个区域 id</td></tr>
+    <tr><td>阈值</th><td>0.5</td><td>低于此的掩膜丢弃，影响 RQ</td></tr>
+    <tr><td>overlap_mask_area_threshold</td><td>0.8</td><td>合并掩膜内的小断开区域，避免碎段</td></tr>
+    <tr><td>SNIC size</td><td>10–20 像素</td><td>决定 things 的最小粒度</td></tr>
+    <tr><td>id 编码</td><td>类 × 1000000 + 段号</td><td>便于反解，且不超出 int32 范围需核对</td></tr>
+  </tbody></table></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li>COCO 预训练权重的类别是 person/car/road 等，与遥感的建筑、水体不对应，必须重训或换遥感预训练权重。</li><li>PQ 的匹配规则要求同类且 IoU>0.5，跨类重叠一律算 FP 与 FN，不要用 mIoU 代替。</li><li>GEE 组装结果的 id 唯一，但 things 只是超像素而非真正实例，报告时要写明口径。</li><li>id 编码用 10 的幂做分隔，段号上限要留足，否则类别与段号会串位。</li></ul></div><div class="note good"><span class="th">验收动作</span>抽查 20 个 thing 区域，确认每栋建筑只有一个 id；再按 id 统计面积，与人工勾画对比误差。</div>
+</div>
+</section><section id="s10" class=""><div class="sec-h"><div class="sec-num">10</div><div><h2>时序动态监测</h2><p class="sub">两期问变没变，序列问怎么变、何时变</p></div></div>
+<div class="card" id="s10-scene">
+  <h3>10.1 场景：物候、估产、湿地季节变化、生态趋势</h3>
+  <p class="lead">时序监测用多时相序列分析地物随时间的连续演变，输出趋势、断点、物候参数或类别序列。它比变化检测多一个“过程”维度。</p>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>适用</h5><p>农作物物候与估产、湿地季节性淹水、森林干扰与恢复、长期生态评估、城市扩张速率。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>不适用</h5><p>只有两期影像时不要硬做时序；观测数少于 6 时，断点检测不可靠。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>输出对象</h5><p>趋势斜率、断点年份、振幅与相位、类别序列；下游是曲线、统计表与预警规则。</p></div>
+  </div>
+<div class="tw"><table class=""><thead><tr><th>方法</th><th>输入</th><th>输出</th><th>适用</th></tr></thead><tbody><tr><td>谐波拟合</td><td>月度指数序列</td><td>趋势、年振幅、相位</td><td>物候、季节性规律</td></tr><tr><td>CCDC</td><td>全部可用 Landsat 观测</td><td>断点时间、分段系数</td><td>土地覆盖突变与渐变</td></tr><tr><td>LandTrendr</td><td>年度合成指数序列</td><td>干扰年份、幅度、恢复</td><td>森林干扰与恢复</td></tr><tr><td>LSTM / TCN</td><td>多波段时序</td><td>类别序列或产量</td><td>样本充足、需要预测</td></tr></tbody></table></div>
+  <div class="tip"><span class="th">小字 · 时序不是“多期变化检测”</span><ul>
+    <li>两期变化检测只能给出一个差分结果；序列能给出变化发生的年份、持续时长与恢复斜率。</li>
+    <li>序列长度决定能检测的变化类型：年度合成适合慢变，月度合成才能抓住季相。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s10-principle">
+  <h3>10.2 原理：谐波加断点</h3>
+  <p>地表指数序列可分解为“趋势 + 年周期 + 半年周期 + 残差”。谐波拟合用最小二乘求各分量系数，年振幅反映季节波动强度，相位反映峰值出现的时间。突变检测则在残差上做统计检验，残差连续超限即判为断点。</p>
+  <div class="formula"><span class="dim">// 谐波模型</span>
+y(t) = a<sub>0</sub> + a<sub>1</sub>t + <span class="hl">Σ</span><sub>k=1,2</sub> [ b<sub>k</sub>cos(kωt) + c<sub>k</sub>sin(kωt) ] + ε
+ω = 2π / 365.25        <span class="dim">年角频率，t 以天计</span>
+振幅 A<sub>k</sub> = √(b<sub>k</sub><sup>2</sup> + c<sub>k</sub><sup>2</sup>)，相位 φ<sub>k</sub> = atan2(c<sub>k</sub>, b<sub>k</sub>)</div>
+  <p>CCDC 的做法更彻底：对每个像元的时间序列拟合谐波模型，用新观测与预测值的残差做卡方检验，连续多次超限就判定断点，然后从断点处重新拟合。它同时完成变化检测与分段，输出的是多维数组，不是一张图。</p>
+</div>
+
+<div class="card" id="s10-logic">
+  <h3>10.3 逻辑：先合成，再拟合，最后判读</h3>
+<div class="pipe"><div class="chip"><b>① 合</b>月度/年度合成，云掩膜</div><span class="arw">→</span><div class="chip"><b>② 补</b>缺失观测插补或跳过</div><span class="arw">→</span><div class="chip"><b>③ 序</b>单像元或多像元序列</div><span class="arw">→</span><div class="chip"><b>④ 拟</b>谐波 / 分段 / 网络</div><span class="arw">→</span><div class="chip"><b>⑤ 判</b>趋势、断点、物候</div><span class="arw">→</span><div class="chip"><b>⑥ 验</b>地面观测或高分成图</div></div>
+  <ol>
+    <li><b>影像集合 → 时间序列</b>：按 system:time_start 排序，保证时间轴不乱。</li>
+    <li><b>序列 → 系数向量</b>：每个像元 6–8 个系数，维度从 T 压到固定长度，便于成图。</li>
+    <li><b>系数 → 物候参数</b>：振幅、相位、峰值日期，这才是农业与生态业务用的量。</li>
+    <li><b>残差 → 断点</b>：断点时间与幅度，输出为年份图或事件表。</li>
+  </ol>
+  <div class="tip"><span class="th">小字 · 合成尺度决定结论</span><ul>
+    <li>月度合成能抓住双峰作物，年度合成会把双峰抹成单峰。</li>
+    <li>合成期不一致（有的年份 5 个月、有的 8 个月）会让趋势项失真。</li>
+    <li>观测数不足时要跳过该像元，不要用插值硬凑，否则断点全是假的。</li>
+  </ul></div>
+</div>
+
+<div class="card" id="s10-process">
+  <h3>10.4 过程：谐波拟合 / GEE CCDC</h3>
+<div class="langtabs" data-tabs><div class="tabbar"><button class="on" data-pane="py">Python · 本地栈</button><button data-pane="gee">GEE · 云端栈</button></div><div class="pane on" data-pane="py"><div class="codebox"><div class="code-h"><span class="lang">Python</span><span class="ev v2">V2</span><span style="color:#8aa8a5">依赖 numpy/pandas；单像元示例</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> numpy <span class="k">as</span> np, pandas <span class="k">as</span> pd
+
+df = pd.read_csv(<span class="s">"ndvi_monthly.csv"</span>)            <span class="c"># 列：date, ndvi</span>
+dt = pd.to_datetime(df[<span class="s">"date"</span>])
+t = (dt - dt.min()).dt.days.values / 365.25      <span class="c"># 以年为单位</span>
+w = 2 * np.pi
+
+design = np.column_stack([
+    np.ones_like(t), t,
+    np.cos(w * t), np.sin(w * t),
+    np.cos(2 * w * t), np.sin(2 * w * t)])
+coef, *_ = np.linalg.lstsq(design, df[<span class="s">"ndvi"</span>].values, rcond=<span class="k">None</span>)
+fit = design @ coef
+
+amp1 = np.hypot(coef[2], coef[3])                <span class="c"># 年周期振幅</span>
+phase1 = np.arctan2(coef[3], coef[2])            <span class="c"># 峰值相位（弧度）</span>
+peak_day = (-phase1 / w) % 365.25                 <span class="c"># 峰值出现日序</span>
+
+<span class="k">print</span>(<span class="s">"trend/yr"</span>, round(coef[1], 4))
+<span class="k">print</span>(<span class="s">"amp1"</span>, round(amp1, 4), <span class="s">"peak_day"</span>, round(peak_day, 1))
+resid = df[<span class="s">"ndvi"</span>].values - fit
+<span class="k">print</span>(<span class="s">"rmse"</span>, round(<span class="k">float</span>(np.sqrt((resid ** 2).mean())), 4))</code></pre></div></div><div class="pane" data-pane="gee"><div class="codebox"><div class="code-h"><span class="lang">GEE</span><span class="ev v3">V3</span><span style="color:#8aa8a5">按官方 API 签名核对；Python 关键字 lambda 需规避</span><button class="copy" data-copy>复制</button></div><pre><code><span class="k">import</span> ee
+
+landsat = (ee.ImageCollection(<span class="s">"LANDSAT/LC08/C02/T1_L2"</span>)
+           .filterBounds(roi).filterDate(<span class="s">"2014-01-01"</span>, <span class="s">"2024-12-31"</span>)
+           .map(lambda img: img.normalizedDifference([<span class="s">"SR_B5"</span>, <span class="s">"SR_B4"</span>])
+                  .rename(<span class="s">"NDVI"</span>)
+                  .copyProperties(img, [<span class="s">"system:time_start"</span>])))
+
+# CCDC 第 7 个参数是 lambda（Python 保留字，不能用关键字传参），
+# 这里按位置传参，省略 lambda 与 maxIterations，使用默认 20 与 25000。
+ccdc = ee.Algorithms.TemporalSegmentation.Ccdc(
+    landsat, [<span class="s">"NDVI"</span>], <span class="k">None</span>, 6, 0.99, 1.33, 1)
+
+<span class="k">print</span>(ccdc.bandNames().getInfo())
+<span class="k">print</span>(<span class="s">"观测数"</span>, landsat.size().getInfo())
+# 输出为多维数组：断点时间、段数、系数、RMSE，需按段解码后再成图</code></pre></div></div></div>
+  <div class="tw"><table class="tb-params"><thead><tr><th>参数</th><th>建议值</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>时间单位 t</td><td>年（365.25 天）</td><td>角度频率与 t 单位必须配套，否则相位错</td></tr>
+    <tr><td>谐波阶数</td><td>2 阶（年 + 半年）</td><td>双峰作物需要 2 阶，单峰 1 阶够</td></tr>
+    <tr><td>合成频率</td><td>月度</td><td>抓住季相；年度合成适合慢变趋势</td></tr>
+    <tr><td>minObservations</td><td>6</td><td>少于 6 次观测，断点检验不可靠</td></tr>
+    <tr><td>chiSquareProbability</td><td>0.99</td><td>阈值越高越保守，漏检增加</td></tr>
+    <tr><td>minNumOfYearsScaler</td><td>1.33</td><td>控制重新拟合的最小段长</td></tr>
+    <tr><td>dateFormat</td><td>1（分数年）</td><td>便于把断点读成年份</td></tr>
+  </tbody></table></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li>Python 里 lambda 是保留字，GEE 的 Ccdc 同名参数不能用关键字传，必须按位置传或用字典解包。</li><li>相位求峰值日期时注意正负号与取模方向，算反会得到提前半年的假物候。</li><li>CCDC 需要该像元的全部可用观测，云掩膜只影响单景，不要整景剔除。</li><li>趋势斜率只有在观测跨度足够长时才有意义，三年以内的序列不要报“趋势”。</li></ul></div><div class="note good"><span class="th">验收动作</span>把拟合曲线与原序列画在同一张图上，肉眼检查峰谷是否对齐；再抽查 10 个像元的断点年份与历史影像。</div>
+</div>
+</section><section id="s11" class=""><div class="sec-h"><div class="sec-num">11</div><div><h2>复盘：指标、陷阱与平台边界</h2><p class="sub">把九章的共同规律压成三张表</p></div></div>
+<div class="card">
+  <h3>11.1 指标口径：不同任务不能用同一个数说话</h3>
+<div class="tw"><table class=""><thead><tr><th>任务</th><th>主指标</th><th>定义要点</th><th>常见误用</th></tr></thead><tbody><tr><td>分类 / 场景</td><td>OA、Kappa、PA/UA</td><td>OA 是对角线占比；Kappa 扣除随机一致</td><td>只看 OA，掩盖小类全错</td></tr><tr><td>语义分割</td><td>IoU、F1、mIoU</td><td>按类算 IoU 再平均；F1 = 2PR/(P+R)</td><td>把像素精度当 IoU，数值虚高</td></tr><tr><td>目标检测</td><td>AP、mAP@0.5</td><td>按类算 PR 曲线下面积，再平均</td><td>只报一个 mAP，不看每类</td></tr><tr><td>实例分割</td><td>mask AP、mask IoU</td><td>掩膜级匹配，IoU 阈值 0.5:0.05:0.95</td><td>用框 AP 代替 mask AP</td></tr><tr><td>全景分割</td><td>PQ、SQ、RQ</td><td>同类且 IoU>0.5 才算 TP</td><td>用 mIoU 代替 PQ</td></tr><tr><td>变化检测</td><td>F1、IoU</td><td>变化类为正类，未变化为负类</td><td>正负样本悬殊时只看 OA</td></tr><tr><td>时序</td><td>RMSE、R²、断点命中率</td><td>拟合残差与事件时间误差</td><td>用 R² 掩盖相位错位</td></tr></tbody></table></div>
+  <div class="note"><span class="th">报告纪律</span>每个指标后面写清三件事：正类定义、评价样本来源、阈值。缺一项，数字就不可复现。</div>
+</div>
+
+<div class="card">
+  <h3>11.2 十二个高频陷阱</h3>
+<div class="tw"><table class=""><thead><tr><th>#</th><th>陷阱</th><th>后果</th><th>正确做法</th></tr></thead><tbody><tr><td>1</td><td>训练与验证同源</td><td>精度虚高 10–20 个点</td><td>按空间块或行政区划分</td></tr><tr><td>2</td><td>波段顺序不一致</td><td>精度断崖下降且不报错</td><td>训练与推理共用同一份 band 列表</td></tr><tr><td>3</td><td>采样 scale 与分辨率不符</td><td>样本混入邻像元</td><td>scale 等于影像分辨率</td></tr><tr><td>4</td><td>randomColumn 当空间划分</td><td>相邻像元泄漏</td><td>先按格网/图斑分块再随机</td></tr><tr><td>5</td><td>SNIC size 当米用</td><td>对象尺度和预期差一个数量级</td><td>size 是像素，换算成米要乘分辨率</td></tr><tr><td>6</td><td>角度口径不统一</td><td>OBB 的 mAP 假性崩盘</td><td>全流程固定 le90 或 le135</td></tr><tr><td>7</td><td>num_classes 漏背景</td><td>标签整体错位，loss 不收敛</td><td>背景固定为 0 类</td></tr><tr><td>8</td><td>切片坐标未还原</td><td>所有框堆在左上角</td><td>加切片偏移，缩放图块再除缩放比</td></tr><tr><td>9</td><td>阈值跨区域固定</td><td>换区域后精度骤降</td><td>按区域用 Otsu 或标定集选阈值</td></tr><tr><td>10</td><td>错季对比</td><td>物候被当成地物变化</td><td>同季节、同月份选取影像</td></tr><tr><td>11</td><td>把 GEE 预览当成果</td><td>小图斑在屏幕上消失</td><td>Export 后在本校验</td></tr><tr><td>12</td><td>类别不平衡未处理</td><td>小类全错仍报高 OA</td><td>class weight、重采样、按类报告</td></tr></tbody></table></div>
+</div>
+
+<div class="card">
+  <h3>11.3 平台边界：GEE 能做什么、不能做什么</h3>
+<div class="tw"><table class=""><thead><tr><th>能力</th><th>GEE 内</th><th>证据</th><th>替代路径</th></tr></thead><tbody><tr><td>随机森林 / SVM / CART</td><td>可用</td><td><span class="ev v3">V3</span></td><td>无需替代</td></tr><tr><td>SNIC 超像素</td><td>可用</td><td><span class="ev v3">V3</span></td><td>SLIC / eCognition</td></tr><tr><td>CCDC / LandTrendr</td><td>可用</td><td><span class="ev v3">V3</span></td><td>本地 ruptures / 自写分段</td></tr><tr><td>Dynamic World 类别</td><td>可用</td><td><span class="ev v3">V3</span></td><td>本地 LULC 产品</td></tr><tr><td>Vertex AI 托管推理</td><td>可用，需 GCP 权限与费用</td><td><span class="ev v3">V3</span></td><td>本地 GPU 推理</td></tr><tr><td>端到端 CNN 训练</td><td>不可用</td><td><span class="ev x">X</span></td><td>本地 / Colab / Vertex AI 训练</td></tr><tr><td>旋转框检测算子</td><td>无</td><td><span class="ev x">X</span></td><td>本地 YOLO-OBB，GEE 只做预筛</td></tr><tr><td>实例 / 全景分割算子</td><td>无</td><td><span class="ev x">X</span></td><td>本地 Mask R-CNN / Mask2Former</td></tr><tr><td>变化检测深度模型</td><td>无内置</td><td><span class="ev x">X</span></td><td>训练后部署到 Vertex AI 再 predictImage</td></tr></tbody></table></div>
+  <div class="note good"><span class="th">边界澄清</span>GEE 的定位是“数据目录 + 并行算子 + 托管推理”，不是训练平台。把它当预筛与制图工具，把深度模型放在本地或托管端点，分工清楚就不会反复试错。</div>
+</div>
+
+<div class="card">
+  <h3>11.4 可迁移的四条套路</h3>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>套路一：先定输出对象</h5><p>标签、图、图斑、框、曲线五种形状，对应五组样本规范与指标。选型从输出倒推，不从算法名正推。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>套路二：切片与拼接成对出现</h5><p>凡是超过显存或内存的影像，都要有切片的坐标账与拼接的权重账，两账不清就会出接缝或错位。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>套路三：先验收后调参</h5><p>先查配准、波段、样本分布三项，再动模型超参。三项有一项错，调参只是把错误拟合得更精致。</p></div>
+    <div class="mini"><h5><span class="dot d-violet"></span>套路四：平台分工</h5><p>GEE 管数据与预筛，本地管训练与精细后处理，托管端点管大区域推理。不要指望一个平台全包。</p></div>
+  </div>
+</div>
+</section><section id="s12" class=""><div class="sec-h"><div class="sec-num">12</div><div><h2>来源与证据说明</h2><p class="sub">哪些是文档所载、哪些是实测、哪些还没跑</p></div></div>
+<div class="card">
+  <h3>12.1 页面声明核对</h3>
+<div class="tw"><table class=""><thead><tr><th>声明</th><th>实物</th><th>状态</th></tr></thead><tbody><tr><td>9 个任务</td><td>9 个任务章节（02–10）</td><td>一致</td></tr><tr><td>18 段代码</td><td>18 个 codebox，每章 Python 与 GEE 各一</td><td>一致</td></tr><tr><td>2 张结构图</td><td>任务谱系图、统一管线图（含视图与数据分界）</td><td>一致</td></tr></tbody></table></div>
+  <div class="note"><span class="th">口径</span>页首元信息只声明任务数、代码数与结构图数三项，其余章节数与表格数不对外声明，避免自证式统计。</div>
+</div>
+
+<div class="card">
+  <h3>12.2 证据等级</h3>
+  <div class="grid">
+    <div class="mini"><h5><span class="dot d-teal"></span>V1 实测跑通</h5><p>本页没有 V1 结论：18 段代码均未在作者账号内完整跑通，故不标注 V1。</p></div>
+    <div class="mini"><h5><span class="dot d-blue"></span>V2 结构完整</h5><p>9 段 Python 代码：依赖、数据形状、输出路径都写全，但需本地环境与数据替换后才能运行。</p></div>
+    <div class="mini"><h5><span class="dot d-amber"></span>V3 依文档签名</h5><p>9 段 GEE 代码：函数名与参数按官方文档核对，未在真实项目空间执行，资产路径为占位。</p></div>
+  </div>
+  <div class="note"><span class="th">未实测清单</span>
+    <ul>
+      <li>GEE 全部片段：未在有效项目下执行，project 与 assets 路径为占位。</li>
+      <li>Vertex AI 端点：未实际部署，endpoint 编号为示例。</li>
+      <li>Python 训练片段：未在本机跑过，train_dl / loader / prof 等变量需按数据补全。</li>
+      <li>论文数值（89.31% / 90.40%）：来自公开论文表格，非本页复现结果。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <h3>12.3 主要来源（访问日期 2026-12）</h3>
+<div class="tw"><table class=""><thead><tr><th>类别</th><th>来源</th><th>本页用途</th></tr></thead><tbody><tr><td>官方文档</td><td>Google Earth Engine《Supervised classification》</td><td>RF 训练、混淆矩阵、验证划分的签名</td></tr><tr><td>官方文档</td><td>GEE API《ee.Algorithms.Image.Segmentation.SNIC》</td><td>SNIC 参数与输出波段</td></tr><tr><td>官方文档</td><td>GEE API《ee.Algorithms.TemporalSegmentation.Ccdc》</td><td>CCDC 参数与输出含义</td></tr><tr><td>官方文档</td><td>GEE《Predictions from Hosted Models》《Image predictions》</td><td>ee.Model、fixInputProj、输入输出波段</td></tr><tr><td>框架文档</td><td>Ultralytics《Oriented Bounding Box (OBB) Detection》</td><td>YOLO-OBB 训练、DOTA 转换、xywhr</td></tr><tr><td>框架文档</td><td>Hugging Face Mask2Former / Detectron2</td><td>全景分割后处理与安装约束</td></tr><tr><td>论文</td><td>BIT：双时相 Transformer 变化检测（arXiv 2109.00783）</td><td>BIT 的 token 化与 LEVIR-CD F1 89.31%</td></tr><tr><td>论文</td><td>ChangeFormer：多尺度 Transformer 变化检测（arXiv 2201.01293）</td><td>多尺度差分结构与 LEVIR-CD F1 90.40%</td></tr><tr><td>论文</td><td>Open-CD：变化检测开源工具箱（arXiv 2407.15317）</td><td>变化检测基线的方法谱系</td></tr><tr><td>论文</td><td>Panoptic Segmentation Meets Remote Sensing (arXiv 2111.12126)</td><td>遥感全景分割的数据准备与挑战</td></tr><tr><td>数据集</td><td>NWPU-RESISC45、AID、UCM、EuroSAT、DOTA、LEVIR-CD、WHU-CD</td><td>规模、类别、分辨率口径</td></tr></tbody></table></div>
+  <div class="note"><span class="th">引用方式</span>本页不嵌入外部链接，来源以名称与编号列出，便于离线打印后仍可检索原文。所有数值凡未注明“本页实测”，均按论文或官方文档口径转述。</div>
+</div>
+
+<div class="foot">
+  <p><b>关于本页</b>　结构为“场景—原理—逻辑—过程”四段式，按 tutorial-to-logic 技能的平台文档分支组织：先讲清数据对象与业务逻辑，再给两套实现。视觉采用浅色科技风，左栏目录可折叠，代码块带语言切换与复制。</p>
+  <p><b>使用建议</b>　把每章的 GEE 片段当模板改，不要直接照抄占位路径；Python 片段先在小图上跑通形状，再换真实数据。代码块右上角的 V2 / V3 标注表示该片段是否经过实测，V3 必须先做小区域探针。</p>
+</div>
+</body></html></section></div></div><div class="scrim"></div><button class="top" id="top" aria-label="回到顶部">↑</button></div><script>
+document.documentElement.classList.add('js');
+(function(){
+  var burger=document.getElementById('burger');
+  var side=document.getElementById('side');
+  var mobile=function(){return window.matchMedia('(max-width:920px)').matches;};
+  burger.addEventListener('click',function(){
+    if(mobile()){document.body.classList.toggle('navopen');}
+    else{document.body.classList.toggle('collapsed');}
+  });
+  var scrim=document.querySelector('.scrim');
+  if(scrim){scrim.addEventListener('click',function(){document.body.classList.remove('navopen');});}
+  document.querySelectorAll('.chev').forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.preventDefault();
+      var g=b.closest('.grp'); var s=g.querySelector('.subs');
+      s.classList.toggle('open'); b.textContent=s.classList.contains('open')?'−':'+';
+    });
+  });
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var box=b.closest('.codebox'); var pre=box.querySelector('pre');
+      var t=pre.innerText;
+      if(navigator.clipboard){navigator.clipboard.writeText(t);}
+      else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+      var old=b.textContent;b.textContent='已复制';setTimeout(function(){b.textContent=old;},1200);
+    });
+  });
+  document.querySelectorAll('.langtabs').forEach(function(g){
+    g.querySelectorAll('.tabbar button').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        g.querySelectorAll('.tabbar button').forEach(function(x){x.classList.remove('on');});
+        btn.classList.add('on');
+        g.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-pane')===btn.getAttribute('data-pane'));});
+      });
+    });
+  });
+  var links={};
+  document.querySelectorAll('.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  var secs=document.querySelectorAll('section[id]');
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var id=e.target.id;
+      document.querySelectorAll('.toc a').forEach(function(a){a.classList.remove('active');});
+      var a=links[id]; if(a){a.classList.add('active');
+        var g=a.closest('.grp');
+        var s=g?g.querySelector('.subs'):null;
+        document.querySelectorAll('.grp .subs').forEach(function(o){
+          if(o===s) return;
+          o.classList.remove('open');
+          var c=o.closest('.grp').querySelector('.chev'); if(c){c.textContent='+';}
+        });
+        if(s&&!s.classList.contains('open')){s.classList.add('open');g.querySelector('.chev').textContent='−';}
+      }
+    });
+  },{rootMargin:'-12% 0px -74% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var pbar=document.getElementById('pbar');
+  var top=document.getElementById('top');
+  window.addEventListener('scroll',function(){
+    var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+    pbar.style.width=(p*100).toFixed(1)+'%';
+    top.style.display=h.scrollTop>600?'block':'none';
+  },{passive:true});
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script></body></html>
